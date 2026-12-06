@@ -1,0 +1,98 @@
+transcripts: 380 of 380 test utterances (0 missing)
+374 of 380 utterances kept (<= 29.5 s, complete transcript)
+WER set: 800 mixtures, 2.74 h per condition
+babble:-5 done (251s)
+babble:0 done (387s)
+babble:5 done (453s)
+babble:10 done (503s)
+PCAFETER:-5 done (686s)
+PCAFETER:0 done (750s)
+PCAFETER:5 done (801s)
+PCAFETER:10 done (856s)
+STRAFFIC:-5 done (909s)
+STRAFFIC:0 done (960s)
+STRAFFIC:5 done (1014s)
+STRAFFIC:10 done (1069s)
+TMETRO:-5 done (1124s)
+TMETRO:0 done (1181s)
+TMETRO:5 done (1238s)
+TMETRO:10 done (1296s)
+DKITCHEN:-5 done (1352s)
+DKITCHEN:0 done (1410s)
+DKITCHEN:5 done (1469s)
+DKITCHEN:10 done (1528s)
+DWASHING:-5 done (1585s)
+DWASHING:0 done (1644s)
+DWASHING:5 done (1704s)
+DWASHING:10 done (1763s)
+OOFFICE:-5 done (1821s)
+OOFFICE:0 done (1880s)
+OOFFICE:5 done (1936s)
+OOFFICE:10 done (1992s)
+TBUS:-5 done (2047s)
+TBUS:0 done (2103s)
+TBUS:5 done (2163s)
+TBUS:10 done (2226s)
+PSTATION:-5 done (2315s)
+PSTATION:0 done (2388s)
+PSTATION:5 done (2444s)
+PSTATION:10 done (2502s)
+SPSQUARE:-5 done (2560s)
+SPSQUARE:0 done (2620s)
+SPSQUARE:5 done (2679s)
+SPSQUARE:10 done (2739s)
+wrote results/wer/wer_base.en_reps.csv
+Mixtures per condition: 800, unique utterances: 329, reference words per condition: 28384
+
+Corpus WER (%) by input SNR
+
+| Condition | -5 dB | +0 dB | +5 dB | +10 dB | All |
+|---|---|---|---|---|---|
+| erb-log-none | 36.6 | 19.7 | 8.5 | 5.6 | 17.6 |
+| erb-log-lin | 33.2 | 18.7 | 7.9 | 5.7 | 16.3 |
+| erb-log-log | 32.9 | 18.6 | 8.2 | 6.5 | 16.5 |
+| lin-log-lin | 34.7 | 20.1 | 9.1 | 6.2 | 17.5 |
+| erb-pow-lin | 34.7 | 19.3 | 8.6 | 5.8 | 17.0 |
+| erb-pow-log | 31.1 | 18.2 | 7.8 | 6.2 | 15.8 |
+
+Corpus WER (%) by noise type, all SNRs pooled
+
+| Noise | erb-log-none | erb-log-lin | erb-log-log | lin-log-lin | erb-pow-lin | erb-pow-log |
+|---|---|---|---|---|---|---|
+| babble | 53.0 | 55.6 | 56.9 | 58.3 | 52.0 | 50.7 |
+| PCAFETER | 37.7 | 35.3 | 33.5 | 35.7 | 35.4 | 33.3 |
+| STRAFFIC | 12.2 | 10.8 | 9.0 | 12.0 | 12.7 | 9.8 |
+| TMETRO | 13.3 | 12.1 | 12.7 | 13.3 | 13.0 | 11.8 |
+| DKITCHEN | 6.1 | 5.6 | 6.2 | 6.5 | 6.5 | 6.2 |
+| DWASHING | 4.4 | 4.2 | 4.4 | 4.8 | 5.0 | 5.2 |
+| OOFFICE | 4.6 | 3.6 | 4.1 | 4.3 | 4.3 | 4.5 |
+| TBUS | 5.6 | 5.6 | 6.6 | 6.2 | 5.3 | 6.0 |
+| PSTATION | 29.3 | 22.4 | 22.7 | 24.9 | 26.0 | 20.3 |
+| SPSQUARE | 13.5 | 12.0 | 12.8 | 13.0 | 14.2 | 13.7 |
+
+Paired WER differences (points; negative = fewer errors), 95 % utterance-cluster bootstrap CI
+
+| Comparison | -5 dB | +0 dB | +5 dB | +10 dB | All |
+|---|---|---|---|---|---|
+
+Mean SI-SDR (dB) of the decoded signals on these mixtures (the clean signal is the reference)
+
+| Condition | SI-SDR (dB) |
+|---|---|
+| erb-log-none | 10.03 |
+| erb-log-lin | 8.68 |
+| erb-log-log | 8.75 |
+| lin-log-lin | 9.17 |
+| erb-pow-lin | 11.61 |
+| erb-pow-log | 12.11 |
+
+Decoder behaviour: share of outputs that needed temperature fallback, that are still repetitive after it (compression ratio > 2.4), or that were dropped as no-speech; mean insertions per utterance
+
+| Condition | Fallback (%) | Still repetitive (%) | No-speech (%) | Insertions / utt |
+|---|---|---|---|---|
+| erb-log-none | 5.0 | 0.0 | 0.9 | 0.59 |
+| erb-log-lin | 4.8 | 0.0 | 0.9 | 0.41 |
+| erb-log-log | 4.6 | 0.1 | 0.4 | 0.52 |
+| lin-log-lin | 5.2 | 0.0 | 0.5 | 0.52 |
+| erb-pow-lin | 4.1 | 0.0 | 0.4 | 0.42 |
+| erb-pow-log | 3.1 | 0.0 | 0.4 | 0.41 |

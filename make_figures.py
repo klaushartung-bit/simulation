@@ -330,8 +330,9 @@ def _rep_label(rep):
     return f"{'Linear' if f == 'lin' else 'ERB'} freq · {'power-law' if a == 'pow' else 'log'} amp · {mod}"
 
 
-def fig_reps(main_csv, reps_csv):
-    """Paired difference of every representation to the TF baseline (lin-pow-none), 1500 mixtures."""
+def fig_reps(main_csv, reps_csv, *wer_csvs):
+    """Paired difference of every representation to the TF baseline (lin-pow-none), 1500 mixtures;
+    with WER csvs (whole-utterance run + reps run), a fourth panel with the WER difference."""
     from stats import load, compare
     data, meta = load([main_csv, reps_csv])
     for k in data:                                  # main-experiment names -> representation names
@@ -339,8 +340,32 @@ def fig_reps(main_csv, reps_csv):
             data[k]["lin-pow-lin"] = data[k]["mod"]
     reps = [r for r in REP_ORDER if any(r in v for v in data.values())]
     res = {r: compare(data, meta, r, "tf") for r in reps}
-    fig, axes = plt.subplots(1, 3, figsize=(13, 4.0), sharey=True, constrained_layout=True)
+    wer = None
+    if wer_csvs:
+        from wer_eval import _paired
+        wer = []
+        for path in wer_csvs:
+            wer += list(csv.DictReader(open(path)))
+        for r in wer:
+            for k in ("n_ref", "sub", "dele", "ins"):
+                r[k] = int(r[k])
+            if r["condition"] == "mod":
+                wer.append({**r, "condition": "lin-pow-lin"})
+    n_ax = 4 if wer else 3
+    fig, axes = plt.subplots(1, n_ax, figsize=(4.3 * n_ax + 0.4, 4.0), sharey=True, constrained_layout=True)
     titles = {"si_sdr": "SI-SDR (dB)", "pesq": "PESQ-WB", "estoi": "ESTOI"}
+    if wer:
+        ax = axes[3]
+        for i, r in enumerate(reps):
+            d, lo, hi = _paired(wer, r, "tf", n_boot=2000)
+            _, a, mo = r.split("-")
+            ax.plot([lo, hi], [i, i], color=AMP_COL[a], lw=1.5, alpha=0.6, solid_capstyle="butt")
+            ax.plot(d, i, marker=MOD_MARK[mo], color=AMP_COL[a], ms=7, ls="none",
+                    markeredgecolor="white", markeredgewidth=1.0)
+        ax.axvline(0, color=TEXT2, lw=0.8)
+        ax.invert_xaxis()                                  # right = better, as in the other panels
+        ax.set_title("Whisper WER (points): difference to TF\n(axis reversed: right = fewer errors)")
+        ax.grid(axis="y", visible=False)
     for ax, m in zip(axes, METRICS_FIG):
         for i, r in enumerate(reps):
             mean, lo, hi, _, _ = res[r][m]
@@ -362,8 +387,9 @@ def fig_reps(main_csv, reps_csv):
                         ("log", "Tokens = octave modulation frames (64 ms)")]]]
     fig.legend(handles=h, loc="outside lower center", ncol=5, fontsize=8)
     fig.suptitle("Log amplitude costs about 2.5 dB SI-SDR once a modulation axis is added; ERB bands with octave "
-                 "modulation are best on all three metrics\n(mean and 95 % utterance-cluster CI, 1500 test mixtures; "
-                 "TF baseline = linear freq, power-law amp, no modulation axis)", color=TEXT, fontsize=10)
+                 "modulation are best on all metrics" + (", including WER" if wer else "") +
+                 "\n(mean and 95 % utterance-cluster CI, 1500 test mixtures" + (" and 800 WER mixtures" if wer else "") +
+                 "; TF baseline = linear freq, power-law amp, no modulation axis)", color=TEXT, fontsize=10)
     _save(fig, "representations.png")
 
 
