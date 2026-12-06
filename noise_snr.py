@@ -42,6 +42,11 @@ SCENARIOS = [
 LOMBARD_BASE, LOMBARD_KNEE, LOMBARD_SLOPE, LOMBARD_MAX_NOISE = 55.0, 48.0, 0.6, 70.0
 
 
+def fmt(x: float) -> str:
+    """Signed whole dB without a "-0"."""
+    return f"{int(round(x)):+d}"
+
+
 def lombard_level_1m(noise: float) -> float:
     """Conversational speech level at 1 m (dB(A)) in noise, Pearsons et al. (1977) field data."""
     return LOMBARD_BASE + LOMBARD_SLOPE * max(0.0, noise - LOMBARD_KNEE)
@@ -96,10 +101,10 @@ def main() -> None:
         "|---|---:|" + "---:|" * (len(EFFORTS) * len(TALKERS) + 1),
     ]
     for key, label, noise, _ in SCENARIOS:
-        cells = [f"{PEARSONS[e][t][0] - noise:+.0f}" for _, e in EFFORTS for _, t in TALKERS]
+        cells = [fmt(PEARSONS[e][t][0] - noise) for _, e in EFFORTS for _, t in TALKERS]
         lom = lombard_level_1m(noise) - noise
         flag = "*" if noise > LOMBARD_MAX_NOISE else ""
-        md.append(f"| {label} | {noise} | " + " | ".join(cells) + f" | {lom:+.0f}{flag} |")
+        md.append(f"| {label} | {noise} | " + " | ".join(cells) + f" | {fmt(lom)}{flag} |")
     md += ["", "M = male, F = female, C = child. * Lombard line extrapolated beyond the 70 dB(A) "
            "of noise covered by the data.", ""]
 
@@ -111,7 +116,7 @@ def main() -> None:
             if k != key:
                 continue
             flag = "*" if extra else ""
-            md.append(f"| {e}{flag} | {t} | {l1:.0f} | " + " | ".join(f"{s:+.0f}" for s in snrs)
+            md.append(f"| {e}{flag} | {t} | {l1:.0f} | " + " | ".join(fmt(s) for s in snrs)
                       + " |")
         md.append("")
 
