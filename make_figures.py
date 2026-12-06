@@ -280,8 +280,8 @@ def fig_wer(*paths):
     # (1) corpus WER vs input SNR
     clean = _corpus([r for r in rows if r["condition"] == "clean"])
     a1.axhline(clean, color="#9c9c9c", lw=1.2, ls="--")
-    a1.annotate(f"Clean speech {clean:.1f} %", (snrs[-1], clean), xytext=(0, 4), textcoords="offset points",
-                ha="right", va="bottom", color=TEXT2, fontsize=8)
+    a1.annotate(f"Clean speech {clean:.1f} %", (snrs[0], clean), xytext=(0, -4), textcoords="offset points",
+                ha="left", va="top", color=TEXT2, fontsize=8)
     for c in ["noisy"] + models:
         y = [_corpus([r for r in rows if r["condition"] == c and r["snr"] == s]) for s in snrs]
         ref = c in REF
