@@ -63,6 +63,13 @@ python prepare_data.py --wer               # ~3.1 GB into data/ (without --wer: 
 ./run_wer.sh        # Whisper WER on clean, noisy and enhanced speech
 ./run_reps.sh       # log-frequency / log-amplitude / log-modulation variants and oracle ceilings
 ./run_wer_reps.sh   # WER of those variants
+./run_tf_seeds.sh   # two more TF training seeds (the modulation model's extra seeds are in run_all.sh)
+python oracle_bounded.py > results/reps/oracle_bounded.txt   # log-amplitude oracle, mask clipped to [0, 2]
+python stats.py results/metrics.csv results/seeds/metrics.csv results/seeds_tf/metrics.csv \
+    results/reps/metrics.csv > results/stats.md   # all paired comparisons, incl. three-seed means
+python make_figures.py reps results/metrics.csv results/reps/metrics.csv \
+    results/wer/wer_base.en_whole.csv results/wer/wer_base.en_reps.csv
+python make_figures.py wer results/wer/wer_base.en_refs.csv results/wer/wer_base.en_whole.csv
 # or step by step:
 python train.py --domain mod --steps 2000 --out runs/mod        # ~7 min on 4 CPU cores
 python train.py --domain tf  --steps 2000 --out runs/tf         # ~40 min on 4 CPU cores
@@ -82,9 +89,12 @@ python make_figures.py example runs/tf/best.pt runs/mod/best.pt
 | `modenh/data.py` | speech loading, speaker split, noise generation, SNR mixing |
 | `modenh/models.py` | Transformer mask estimators for both domains |
 | `modenh/reps.py` | ERB / log-amplitude / octave-modulation representations |
-| `train.py`, `evaluate.py`, `oracles.py`, `wer_eval.py`, `stats.py`, `make_figures.py` | experiment scripts |
+| `train.py`, `evaluate.py`, `oracles.py`, `oracle_bounded.py`, `wer_eval.py`, `stats.py`, `make_figures.py` | experiment scripts |
 | `results/wer/` | per-utterance Whisper hypotheses and edit counts, WER summary tables |
 | `results/metrics.csv` | per-mixture SI-SDR, PESQ-WB, ESTOI for every condition |
+| `results/seeds/`, `results/seeds_tf/` | the same metrics for the extra training seeds of Mod and TF |
+| `results/reps/` | metrics, oracle ceilings and summary of the log-scale representation variants |
+| `results/stats.md` | paired differences with bootstrap CIs, per seed, noise type and speaker |
 | `results/tables.md`, `results/figures/` | summary tables and figures |
 | `results/audio/` | example mixtures and outputs (0 dB SNR) |
 | `runs/*/log.json` | training logs |
