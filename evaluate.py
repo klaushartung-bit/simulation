@@ -56,7 +56,7 @@ def main():
     p.add_argument("--oracle_mask_max", type=float, default=2.0)
     p.add_argument("--out", default="results")
     p.add_argument("--models_only", action="store_true", help="skip noisy/oracle conditions")
-    p.add_argument("--save_examples", nargs="*", default=["babble:0", "STRAFFIC:0", "ssn_am4:0", "white:0"])
+    p.add_argument("--save_examples", nargs="*", default=["babble:0", "STRAFFIC:0", "PCAFETER:0", "TBUS:0"])
     a = p.parse_args()
     torch.set_num_threads(4)
     os.makedirs(a.out, exist_ok=True)

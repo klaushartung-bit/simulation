@@ -1,7 +1,7 @@
-"""Download and unpack the clean speech and noise used in the experiment (~1.4 GB).
+"""Download and unpack the clean speech and noise used in the experiment (~1.9 GB).
 
 Clean speech : Degraded Librispeech, clean part  (doi:10.5281/zenodo.8380442, CC-BY-4.0)
-Noise        : DEMAND, 16 kHz, five environments (doi:10.5281/zenodo.1227121, CC-BY-4.0)
+Noise        : DEMAND, 16 kHz, nine environments (doi:10.5281/zenodo.1227121, CC-BY-4.0)
 """
 import os
 import subprocess
@@ -12,7 +12,8 @@ RAW = os.path.join(ROOT, "raw")
 FILES = {
     "clean_ls.tar.gz": "https://zenodo.org/api/records/8380442/files/clean_ls.tar.gz/content",
     **{f"{e}_16k.zip": f"https://zenodo.org/records/1227121/files/{e}_16k.zip?download=1"
-       for e in ["PCAFETER", "STRAFFIC", "TMETRO", "DKITCHEN", "DWASHING"]},
+       for e in ["PCAFETER", "STRAFFIC", "TMETRO", "DKITCHEN", "DWASHING",
+                 "OOFFICE", "TBUS", "PSTATION", "SPSQUARE"]},
 }
 
 if __name__ == "__main__":

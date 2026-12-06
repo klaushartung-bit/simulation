@@ -31,9 +31,9 @@ LABEL = {"noisy": "Noisy input", "oracle_mag": "Oracle: clean STFT magnitude + n
          "mod": "Transformer, modulation domain", "mod_long": "Transformer, modulation domain (4x steps)"}
 BLUE_RAMP = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
 SEQ = LinearSegmentedColormap.from_list("seq_blue", BLUE_RAMP)
-NOISE_LABEL = {"white": "White", "pink": "Pink", "ssn_am4": "Speech-shaped, 4 Hz AM", "babble": "Babble (8 talkers)",
-               "PCAFETER": "Cafeteria (DEMAND)", "STRAFFIC": "Street traffic (DEMAND)", "TMETRO": "Metro (DEMAND)",
-               "DKITCHEN": "Kitchen (DEMAND)", "DWASHING": "Washing machine (DEMAND)"}
+NOISE_LABEL = {"babble": "Babble (8 talkers)", "PCAFETER": "Cafeteria", "STRAFFIC": "Street traffic",
+               "TMETRO": "Metro", "DKITCHEN": "Kitchen", "DWASHING": "Washing machine", "OOFFICE": "Office",
+               "TBUS": "Bus", "PSTATION": "Train station", "SPSQUARE": "Town square"}
 
 plt.rcParams.update({
     "figure.dpi": 100, "savefig.dpi": 200, "font.size": 9, "axes.edgecolor": GRID, "axes.labelcolor": TEXT2,
@@ -72,7 +72,9 @@ def fig_modspec(n_seg: int = 24):
     # bin; this figure avoids that leakage by removing each band's mean and using a 4 s window.
     facs = mt.cfg.acoustic_freqs_hz().numpy() / 1000
     T = None
-    fig, axes = plt.subplots(2, 5, figsize=(13, 5.4), sharex=True, sharey=True, constrained_layout=True)
+    fig, axes = plt.subplots(2, 6, figsize=(15.5, 5.4), sharex=True, sharey=True, constrained_layout=True)
+    for ax in axes.flat[len(sources):]:
+        ax.set_visible(False)
     for ax, (name, gen) in zip(axes.flat, sources.items()):
         x = torch.from_numpy(np.stack([gen() for _ in range(n_seg)]).astype(np.float32))
         A = mt.compress(mt.stft(x)).numpy()                      # (B, F, T)
@@ -93,11 +95,13 @@ def fig_modspec(n_seg: int = 24):
         ax.set_ylabel("Acoustic frequency (kHz)")
     for ax in axes[-1]:
         ax.set_xlabel("Modulation frequency (Hz)")
+    axes[0, -1].set_xlabel("Modulation frequency (Hz)")
+    axes[0, -1].xaxis.set_tick_params(labelbottom=True)
     cb = fig.colorbar(im, ax=axes, shrink=0.8, pad=0.01)
     cb.set_label("Modulation index (dB)", color=TEXT2)
     cb.outline.set_visible(False)
-    fig.suptitle("Speech carries most modulation energy below ~8 Hz; white/pink noise is flat and low; "
-                 "babble, cafeteria and the 4 Hz AM noise overlap the speech band", color=TEXT, fontsize=10.5)
+    fig.suptitle("Modulation spectra of clean speech and the 10 noise types (babble + 9 DEMAND recordings): "
+                 "speech carries most modulation energy below ~8 Hz", color=TEXT, fontsize=10.5)
     _save(fig, "modulation_spectra.png")
 
 
@@ -141,13 +145,13 @@ def fig_results(path):
         ax.set_xticks(snrs)
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, loc="outside lower center", ncol=3, fontsize=8)
-    fig.suptitle("Mean over 9 noise types, 4 unseen test speakers, 30 mixtures per noise type x SNR cell "
+    fig.suptitle("Mean over 10 noise types, 4 unseen test speakers, 30 mixtures per noise type x SNR cell "
                  "(values: results/tables.md)", color=TEXT, fontsize=10.5)
     _save(fig, "metrics_vs_snr.png")
 
     # (2) per noise type: SI-SDR improvement over noisy, small multiples
     models = [c for c in ["tf", "mod", "mod_long"] if c in conds]
-    fig, axes = plt.subplots(3, 3, figsize=(12, 9), sharex=True, sharey=True, constrained_layout=True)
+    fig, axes = plt.subplots(2, 5, figsize=(15, 6.8), sharex=True, sharey=True, constrained_layout=True)
     for ax, n in zip(axes.flat, noises):
         for c in models + ["oracle_mod"]:
             y = [S[(c, n, s)]["si_sdr"] - S[("noisy", n, s)]["si_sdr"] for s in snrs]

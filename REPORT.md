@@ -1,6 +1,6 @@
 # A Transformer can enhance speech in the modulation domain and reconstruct the waveform, at one-fifth of the training cost of the same model on STFT frames
 
-*Experiment run 2026-12-06 on 4 CPU cores. Code, data recipe and raw per-mixture results are in this
+> **SUPERSEDED.** This draft describes a first run that included synthetic white, pink and 4 Hz AM noise. That run was discarded at the user's request (unrealistic noise). It is being rerun with 10 realistic noise types; this file will be replaced with the new results.
 repository; see [README.md](README.md) for the pipeline and how to reproduce it.*
 
 ## Summary (SCQA)

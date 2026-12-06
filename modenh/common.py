@@ -1,8 +1,6 @@
 """Shared helpers: data setup, metrics."""
 from __future__ import annotations
 
-import os
-
 import numpy as np
 import torch
 
@@ -12,19 +10,9 @@ VAL_SNRS = [-5.0, 5.0, 15.0]
 TEST_SNRS = [-5.0, 0.0, 5.0, 10.0, 15.0]
 
 
-def ltas_train(seed: int = 0) -> np.ndarray:
-    """Long-term speech spectrum from training speakers only (cached)."""
-    path = os.path.join(D.ROOT, f"ltas_train_seed{seed}.npy")
-    if os.path.exists(path):
-        return np.load(path)
-    ltas = D.long_term_spectrum(D.load_speech("train", seed))
-    np.save(path, ltas)
-    return ltas
-
-
 def setup_split(split: str, seed: int = 0):
     speech = D.load_speech(split, seed)
-    noise = D.NoiseBank(split, speech, ltas_train(seed))
+    noise = D.NoiseBank(split, speech)
     return speech, noise
 
 

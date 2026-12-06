@@ -1,16 +1,14 @@
-"""Clean speech, noise generation and speech+noise mixing at controlled SNR.
+"""Clean speech, noise and speech+noise mixing at controlled SNR.
 
 Speech : 2650 clean LibriSpeech utterances (24 speakers, 9.2 h, 16 kHz) distributed in the
          "Degraded Librispeech" Zenodo record (doi:10.5281/zenodo.8380442, file clean_ls.tar.gz).
          Split by speaker: 18 train / 2 validation / 4 test speakers.
-Noise  : 9 types.
-         Synthetic  white      flat spectrum, stationary
-                    pink       1/f spectrum, stationary
-                    ssn_am4    speech-shaped noise, 100 % amplitude-modulated at 4 Hz
-                               (puts noise energy in the 2-8 Hz band where speech modulations live)
-                    babble     sum of 8 talkers drawn from the same speaker split (never the target)
-         Recorded   DEMAND channel 1 (doi:10.5281/zenodo.1227121, CC-BY-4.0): PCAFETER (cafeteria),
-                    STRAFFIC (street), TMETRO (metro), DKITCHEN (kitchen), DWASHING (washing machine)
+Noise  : 10 realistic types; no synthetic (white / pink / modulated) noise is used.
+         babble     sum of 8 real talkers from the same speaker split (never the target talker)
+         DEMAND     channel 1 of 9 recorded environments (doi:10.5281/zenodo.1227121, CC-BY-4.0):
+                    PCAFETER cafeteria, STRAFFIC street traffic, TMETRO metro, DKITCHEN kitchen,
+                    DWASHING washing machine, OOFFICE office, TBUS bus, PSTATION train station,
+                    SPSQUARE town square.
                     Each 300 s recording is split in time: 0-60 % train, 60-70 % val, 70-100 % test.
 """
 from __future__ import annotations
@@ -25,9 +23,9 @@ import soundfile as sf
 
 SR = 16000
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
-SYNTH_NOISES = ["white", "pink", "ssn_am4", "babble"]
-DEMAND_NOISES = ["PCAFETER", "STRAFFIC", "TMETRO", "DKITCHEN", "DWASHING"]
-NOISE_TYPES = SYNTH_NOISES + DEMAND_NOISES
+DEMAND_NOISES = ["PCAFETER", "STRAFFIC", "TMETRO", "DKITCHEN", "DWASHING",
+                 "OOFFICE", "TBUS", "PSTATION", "SPSQUARE"]
+NOISE_TYPES = ["babble"] + DEMAND_NOISES
 DEMAND_SPLITS = {"train": (0.0, 0.6), "val": (0.6, 0.7), "test": (0.7, 1.0)}
 
 
@@ -74,23 +72,6 @@ def load_demand(name: str, split: str) -> np.ndarray:
     return x[int(a * len(x)): int(b * len(x))]
 
 
-def long_term_spectrum(utts: list[Utterance], n_fft: int = 512) -> np.ndarray:
-    """Average power spectrum of speech (used to shape speech-shaped noise)."""
-    from scipy.signal import welch
-    acc = np.zeros(n_fft // 2 + 1)
-    for u in utts:
-        _, p = welch(u.audio, fs=SR, nperseg=n_fft)
-        acc += p
-    return acc / len(utts)
-
-
-def _shaped_noise(n: int, mag_fn, rng) -> np.ndarray:
-    spec = rng.standard_normal(n // 2 + 1) + 1j * rng.standard_normal(n // 2 + 1)
-    f = np.fft.rfftfreq(n, 1 / SR)
-    x = np.fft.irfft(spec * mag_fn(f), n)
-    return (x / (x.std() + 1e-12)).astype(np.float32)
-
-
 def _crop(x: np.ndarray, n: int, rng) -> np.ndarray:
     if len(x) < n:
         x = np.tile(x, int(np.ceil(n / len(x))))
@@ -99,24 +80,13 @@ def _crop(x: np.ndarray, n: int, rng) -> np.ndarray:
 
 
 class NoiseBank:
-    def __init__(self, split: str, speech: list[Utterance], ltas: np.ndarray):
+    def __init__(self, split: str, speech: list[Utterance]):
         self.split = split
         self.speech = speech
         self.demand = {k: load_demand(k, split) for k in DEMAND_NOISES}
-        f_ltas = np.fft.rfftfreq(2 * (len(ltas) - 1), 1 / SR)
-        amp = np.sqrt(ltas)
-        self._ssn_mag = lambda f: np.interp(f, f_ltas, amp)
 
     def sample(self, ntype: str, n: int, rng, exclude_speaker: str | None = None) -> np.ndarray:
-        if ntype == "white":
-            x = rng.standard_normal(n).astype(np.float32)
-        elif ntype == "pink":
-            x = _shaped_noise(n, lambda f: 1.0 / np.sqrt(np.maximum(f, 20.0)), rng)
-        elif ntype == "ssn_am4":
-            ssn = _shaped_noise(n, self._ssn_mag, rng)
-            t = np.arange(n) / SR
-            x = ssn * (1.0 + np.sin(2 * np.pi * 4.0 * t + rng.uniform(0, 2 * np.pi))).astype(np.float32)
-        elif ntype == "babble":
+        if ntype == "babble":
             pool = [u for u in self.speech if u.speaker != exclude_speaker]
             x = np.zeros(n, np.float32)
             for i in rng.choice(len(pool), 8, replace=False):
@@ -125,7 +95,7 @@ class NoiseBank:
         elif ntype in self.demand:
             x = _crop(self.demand[ntype], n, rng).copy()
         else:
-            raise ValueError(ntype)
+            raise ValueError(f"unknown noise type {ntype!r}")
         return x / (x.std() + 1e-8)
 
 
