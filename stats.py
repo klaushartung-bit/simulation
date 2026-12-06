@@ -17,8 +17,11 @@ from collections import defaultdict
 import numpy as np
 
 METRICS = ["si_sdr", "pesq", "estoi"]
-NAMES = {"tf": "TF", "mod": "Mod", "mod_long": "Mod 4x", "mod_s1": "Mod seed 1", "mod_s2": "Mod seed 2"}
-BASE = {"noisy", "tf", "mod", "mod_long", "mod_s1", "mod_s2"}
+NAMES = {"tf": "TF", "mod": "Mod", "mod_long": "Mod 4x", "mod_s1": "Mod seed 1", "mod_s2": "Mod seed 2",
+         "tf_s1": "TF seed 1", "tf_s2": "TF seed 2", "mod_3seeds": "Mod (mean of 3 seeds)",
+         "tf_3seeds": "TF (mean of 3 seeds)"}
+BASE = {"noisy", "tf", "mod", "mod_long", "mod_s1", "mod_s2", "tf_s1", "tf_s2", "mod_3seeds", "tf_3seeds"}
+SEEDS = {"mod_3seeds": ("mod", "mod_s1", "mod_s2"), "tf_3seeds": ("tf", "tf_s1", "tf_s2")}
 
 
 def name(c):
@@ -71,8 +74,16 @@ def fmt(m, v):
 def main():
     data, meta = load(sys.argv[1:])
     conds = set().union(*[set(v) for v in data.values()])
+    # seed-averaged systems: per mixture, the mean over the three training seeds
+    for avg, members in SEEDS.items():
+        if all(c in conds for c in members):
+            for k in data:
+                if all(c in data[k] for c in members):
+                    data[k][avg] = {m: float(np.mean([data[k][c][m] for c in members])) for m in METRICS}
+    conds = set().union(*[set(v) for v in data.values()])
     pairs = [(a, b) for a, b in [("mod", "tf"), ("mod_long", "tf"), ("mod_long", "mod"),
-                                 ("mod_s1", "tf"), ("mod_s2", "tf")] if a in conds and b in conds]
+                                 ("mod_s1", "tf"), ("mod_s2", "tf"), ("mod", "tf_s1"), ("mod", "tf_s2"),
+                                 ("mod_3seeds", "tf_3seeds")] if a in conds and b in conds]
     n_utt = len({u for u, _ in meta.values()})
     print(f"Paired differences on {len(data)} test mixtures ({n_utt} distinct utterances, 4 speakers). "
           "Mean [95 % utterance-cluster bootstrap CI]; win = share of mixtures where the first system is better.\n")
@@ -82,6 +93,16 @@ def main():
         r = compare(data, meta, a, b)
         print(f"| {NAMES[a]} − {NAMES[b]} | {fmt('si_sdr', r['si_sdr'])} | {fmt('pesq', r['pesq'])} | "
               f"{fmt('estoi', r['estoi'])} | {r['si_sdr'][3]:.0%} |")
+
+    seeds = [c for c in ("tf", "tf_s1", "tf_s2", "mod", "mod_s1", "mod_s2") if c in conds]
+    if len(seeds) > 2:
+        print("\n**Mean over all test mixtures per training seed** (spread = training randomness, "
+              "which the bootstrap CIs above do not include)\n")
+        print("| System | SI-SDR (dB) | PESQ | ESTOI |\n|---|---|---|---|")
+        for c in seeds:
+            v = [data[k][c] for k in data if c in data[k]]
+            print(f"| {NAMES[c]} | {np.mean([x['si_sdr'] for x in v]):.2f} | {np.nanmean([x['pesq'] for x in v]):.3f} | "
+                  f"{np.mean([x['estoi'] for x in v]):.3f} |")
 
     reps = sorted(c for c in conds if c not in BASE and not c.startswith("oracle"))
     if reps:
