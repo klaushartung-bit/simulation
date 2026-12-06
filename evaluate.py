@@ -41,6 +41,13 @@ def metrics(args):
 def load_run(path: str, mt: ModulationTransform):
     ck = torch.load(path, map_location="cpu", weights_only=False)
     a = ck["args"]
+    if a.get("rep"):
+        from modenh.reps import Rep, RepMaskNet
+        m = RepMaskNet(Rep(*a["rep"].split("-"), mt=mt), d_model=a["d_model"], n_layers=a["layers"],
+                       n_heads=a["heads"], d_ff=a["d_ff"])
+        m.load_state_dict(ck["state"])
+        m.eval()
+        return m
     m = build_model(a["domain"], mt, d_model=a["d_model"], n_layers=a["layers"], n_heads=a["heads"],
                     d_ff=a["d_ff"], mask_max=a.get("mask_max", 1.0))
     m.load_state_dict(ck["state"])

@@ -43,8 +43,10 @@ class MaskTransformer(nn.Module):
     """(B, L, in_dim) features -> (B, L, out_dim) mask in [0, mask_max]."""
 
     def __init__(self, in_dim: int, out_dim: int, d_model: int = 128, n_layers: int = 4,
-                 n_heads: int = 4, d_ff: int = 512, dropout: float = 0.1, mask_max: float = 1.0):
+                 n_heads: int = 4, d_ff: int = 512, dropout: float = 0.1, mask_max: float = 1.0,
+                 raw_output: bool = False):
         super().__init__()
+        self.raw_output = raw_output
         self.inp = nn.Sequential(nn.LayerNorm(in_dim), nn.Linear(in_dim, d_model))
         self.pe = SinusoidalPE(d_model)
         layer = nn.TransformerEncoderLayer(d_model, n_heads, d_ff, dropout, activation="gelu",
@@ -56,6 +58,8 @@ class MaskTransformer(nn.Module):
     def forward(self, feats: torch.Tensor) -> torch.Tensor:
         h = self.pe(self.inp(feats))
         h = self.encoder(h)
+        if self.raw_output:
+            return self.out(h)
         return self.mask_max * torch.sigmoid(self.out(h))
 
 

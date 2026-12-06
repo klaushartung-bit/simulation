@@ -22,7 +22,8 @@ from modenh.transforms import ModulationTransform
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--domain", choices=["tf", "mod"], required=True)
+    p.add_argument("--domain", choices=["tf", "mod"], default=None)
+    p.add_argument("--rep", default=None, help="freq-amp-mod representation, e.g. erb-log-lin (see modenh/reps.py)")
     p.add_argument("--steps", type=int, default=2000)
     p.add_argument("--bs", type=int, default=16)
     p.add_argument("--seg", type=float, default=4.0)
@@ -44,9 +45,16 @@ def main():
     torch.manual_seed(a.seed)
     os.makedirs(a.out, exist_ok=True)
     mt = ModulationTransform()
-    model = build_model(a.domain, mt, d_model=a.d_model, n_layers=a.layers, n_heads=a.heads,
-                        d_ff=a.d_ff, mask_max=a.mask_max)
-    print(f"domain={a.domain} params={n_params(model):,}", flush=True)
+    if (a.domain is None) == (a.rep is None):
+        p.error("give exactly one of --domain or --rep")
+    if a.rep:
+        from modenh.reps import Rep, RepMaskNet
+        model = RepMaskNet(Rep(*a.rep.split("-"), mt=mt), d_model=a.d_model, n_layers=a.layers,
+                           n_heads=a.heads, d_ff=a.d_ff)
+    else:
+        model = build_model(a.domain, mt, d_model=a.d_model, n_layers=a.layers, n_heads=a.heads,
+                            d_ff=a.d_ff, mask_max=a.mask_max)
+    print(f"domain={a.domain or a.rep} params={n_params(model):,}", flush=True)
 
     seg = int(a.seg * D.SR)
     tr_speech, tr_noise = setup_split("train", a.data_seed)
