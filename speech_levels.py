@@ -33,7 +33,7 @@ ISO9921_MALE = {"relaxed": 54, "normal": 60, "raised": 66, "loud": 72, "very lou
 
 MRP = 0.025  # m in front of the lip plane
 DISTANCES = [("MRP (25 mm)", MRP), ("0.1 m", 0.1), ("0.2 m", 0.2), ("0.5 m", 0.5),
-             ("1 m", 1.0), ("2 m", 2.0), ("5 m", 5.0), ("10 m", 10.0)]
+             ("1 m", 1.0), ("2 m", 2.0), ("5 m", 5.0), ("7.5 m", 7.5), ("10 m", 10.0)]
 MRP_TO_HALF_METRE_DB = 24.0  # -4.7 dBPa at MRP vs -28.7 dBPa at 0.5 m (ITU-T P.34 / 3GPP TS 26.132)
 ITU_NOMINAL_MRP_DBPA = -4.7
 
