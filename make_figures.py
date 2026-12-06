@@ -26,7 +26,7 @@ TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
 SERIES = {"tf": "#257de0", "mod": "#f47230", "mod_long": "#00b894"}
 REF = {"noisy": "#191919", "oracle_mag": "#9c9c9c", "oracle_mod": "#9c9c9c"}
 MARK = {"noisy": "o", "oracle_mag": "^", "oracle_mod": "v", "tf": "o", "mod": "s", "mod_long": "D"}
-LABEL = {"noisy": "Noisy input", "oracle_mag": "Oracle: clean |STFT| + noisy phase",
+LABEL = {"noisy": "Noisy input", "oracle_mag": "Oracle: clean STFT magnitude + noisy phase",
          "oracle_mod": "Oracle: ideal modulation mask", "tf": "Transformer, TF domain",
          "mod": "Transformer, modulation domain", "mod_long": "Transformer, modulation domain (4x steps)"}
 BLUE_RAMP = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
@@ -135,17 +135,14 @@ def fig_results(path):
             ref = c in REF
             ax.plot(snrs, y, color=REF.get(c, SERIES.get(c)), marker=MARK[c], ms=5 if ref else 6,
                     lw=1.2 if ref else 2, label=LABEL[c], alpha=0.9,
-                    markeredgecolor="white", markeredgewidth=1.2,
-                    linestyle=(0, (1, 0)))
-            ax.annotate(f"{y[-1]:.2f}" if m != "si_sdr" else f"{y[-1]:.1f}", (snrs[-1], y[-1]),
-                        xytext=(6, 0), textcoords="offset points", va="center", fontsize=7.5, color=TEXT2)
+                    markeredgecolor="white", markeredgewidth=1.2)
         ax.set_xlabel("Input SNR (dB)")
         ax.set_title(lab)
         ax.set_xticks(snrs)
-        ax.set_xlim(snrs[0] - 1, snrs[-1] + 4)
-    axes[0].legend(loc="upper left", fontsize=7.5)
-    fig.suptitle("Mean over 9 noise types, 4 unseen test speakers, 30 mixtures per noise type x SNR cell",
-                 color=TEXT, fontsize=10.5)
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="outside lower center", ncol=3, fontsize=8)
+    fig.suptitle("Mean over 9 noise types, 4 unseen test speakers, 30 mixtures per noise type x SNR cell "
+                 "(values: results/tables.md)", color=TEXT, fontsize=10.5)
     _save(fig, "metrics_vs_snr.png")
 
     # (2) per noise type: SI-SDR improvement over noisy, small multiples
@@ -164,8 +161,10 @@ def fig_results(path):
         ax.set_xlabel("Input SNR (dB)")
     for ax in axes[:, 0]:
         ax.set_ylabel("SI-SDR improvement (dB)")
-    axes[0, 0].legend(loc="upper right", fontsize=7)
-    fig.suptitle("SI-SDR improvement over the noisy input, per noise type", color=TEXT, fontsize=10.5)
+    h, l = axes[0, 0].get_legend_handles_labels()
+    fig.legend(h, l, loc="outside lower center", ncol=4, fontsize=8)
+    fig.suptitle("SI-SDR improvement over the noisy input, per noise type (below 0 = output worse than input)",
+                 color=TEXT, fontsize=10.5)
     _save(fig, "si_sdr_improvement_per_noise.png")
 
     # (3) markdown tables
@@ -207,9 +206,11 @@ def fig_training(*run_dirs):
             x = [e[xkey] / (60 if xkey == "t" else 1) for e in v]
             y = [e["si_sdr"] for e in v]
             ax.plot(x, y, color=col, marker=MARK.get(name, "o"), ms=5, label=f"{LABEL.get(name, name)} "
-                    f"({log['params'] / 1e6:.2f} M params)", markeredgecolor="white", markeredgewidth=1.0)
-            ax.annotate(f"{y[-1]:.1f}", (x[-1], y[-1]), xytext=(6, 0), textcoords="offset points",
-                        va="center", fontsize=7.5, color=TEXT2)
+                    f"({log['params'] / 1e6:.2f} M params)", markeredgecolor="white", markeredgewidth=1.0,
+                    zorder=3 if name == "mod" else 2)
+            if not (name == "mod" and any(r.rstrip("/").endswith("mod_long") for r in run_dirs)):
+                ax.annotate(f"{y[-1]:.1f}", (x[-1], y[-1]), xytext=(6, 0), textcoords="offset points",
+                            va="center", fontsize=7.5, color=TEXT2)
     axes[0].set_xlabel("Training step (batch 16 x 4 s)")
     axes[1].set_xlabel("Wall-clock training time on 4 CPU cores (min)")
     for ax in axes:

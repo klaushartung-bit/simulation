@@ -35,7 +35,8 @@ def main():
     p.add_argument("--mask_max", type=float, default=2.0)
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--val_every", type=int, default=250)
-    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--seed", type=int, default=0, help="model init + training-mixture stream")
+    p.add_argument("--data_seed", type=int, default=0, help="speaker split; keep 0 so test speakers stay unseen")
     p.add_argument("--out", required=True)
     a = p.parse_args()
 
@@ -48,8 +49,8 @@ def main():
     print(f"domain={a.domain} params={n_params(model):,}", flush=True)
 
     seg = int(a.seg * D.SR)
-    tr_speech, tr_noise = setup_split("train", a.seed)
-    va_speech, va_noise = setup_split("val", a.seed)
+    tr_speech, tr_noise = setup_split("train", a.data_seed)
+    va_speech, va_noise = setup_split("val", a.data_seed)
     sampler = D.MixtureSampler(tr_speech, tr_noise, seg, seed=a.seed)
     val = D.fixed_set(va_speech, va_noise, D.NOISE_TYPES, VAL_SNRS, per_cell=4, seg_len=seg, seed=99)
     v_mix = torch.from_numpy(np.stack([v["mix"] for v in val]))

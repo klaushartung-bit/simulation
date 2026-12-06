@@ -55,6 +55,7 @@ def main():
     p.add_argument("--seg", type=float, default=6.0)
     p.add_argument("--oracle_mask_max", type=float, default=2.0)
     p.add_argument("--out", default="results")
+    p.add_argument("--models_only", action="store_true", help="skip noisy/oracle conditions")
     p.add_argument("--save_examples", nargs="*", default=["babble:0", "STRAFFIC:0", "ssn_am4:0", "white:0"])
     a = p.parse_args()
     torch.set_num_threads(4)
@@ -75,14 +76,15 @@ def main():
         cell = items[c0:c0 + a.per_cell]
         y = torch.from_numpy(np.stack([i["mix"] for i in cell]))
         s = torch.from_numpy(np.stack([i["clean"] for i in cell]))
-        outs = {"noisy": y.numpy()}
+        outs = {} if a.models_only else {"noisy": y.numpy()}
         with torch.no_grad():
             X, S = mt.stft(y), mt.stft(s)
             A_s = mt.compress(S)
-            outs["oracle_mag"] = mt.synthesize_from_A(A_s, X, seg).numpy()
-            Zy, Zs = mt.mod_forward(mt.compress(X)), mt.mod_forward(A_s)
-            irm = (Zs.abs() / (Zy.abs() + 1e-8)).clamp(0, a.oracle_mask_max)
-            outs["oracle_mod"] = mt.synthesize_from_Z(irm * Zy, X, seg).numpy()
+            if not a.models_only:
+                outs["oracle_mag"] = mt.synthesize_from_A(A_s, X, seg).numpy()
+                Zy, Zs = mt.mod_forward(mt.compress(X)), mt.mod_forward(A_s)
+                irm = (Zs.abs() / (Zy.abs() + 1e-8)).clamp(0, a.oracle_mask_max)
+                outs["oracle_mod"] = mt.synthesize_from_Z(irm * Zy, X, seg).numpy()
             for name, m in runs.items():
                 A_hat, _ = m(X)
                 outs[name] = mt.synthesize_from_A(A_hat, X, seg).numpy()
