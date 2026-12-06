@@ -282,11 +282,13 @@ def fig_wer(*paths):
     a1.axhline(clean, color="#9c9c9c", lw=1.2, ls="--")
     a1.annotate(f"Clean speech {clean:.1f} %", (snrs[0], clean), xytext=(0, -4), textcoords="offset points",
                 ha="left", va="top", color=TEXT2, fontsize=8)
-    for c in ["noisy"] + models:
+    oracles = [c for c in ["oracle_mag", "oracle_mod"] if any(r["condition"] == c for r in rows)]
+    for c in ["noisy"] + oracles + models:
         y = [_corpus([r for r in rows if r["condition"] == c and r["snr"] == s]) for s in snrs]
         ref = c in REF
         a1.plot(snrs, y, color=REF.get(c, SERIES.get(c)), marker=MARK[c], ms=5 if ref else 6,
-                lw=1.2 if ref else 2, label=LABEL[c], markeredgecolor="white", markeredgewidth=1.2)
+                lw=1.2 if ref else 2, ls=":" if c in oracles else "-", label=LABEL[c],
+                markeredgecolor="white", markeredgewidth=1.2)
     a1.set_xticks(snrs)
     a1.set_xlabel("Input SNR (dB)")
     a1.set_ylabel("Word error rate (%)")
@@ -309,7 +311,7 @@ def fig_wer(*paths):
     a2.set_xlabel("WER change vs. noisy input (percentage points; < 0 = fewer errors)")
     a2.set_title("Change in WER from enhancement per noise type (SNRs -5 to +10 dB pooled), 95 % CI")
     h, l = a1.get_legend_handles_labels()
-    fig.legend(h, l, loc="outside lower center", ncol=4, fontsize=8)
+    fig.legend(h, l, loc="outside lower center", ncol=3, fontsize=8)
     fig.suptitle(f"{n_mix} full-length mixtures per condition from 4 unseen test speakers "
                  f"(values: results/wer/summary.md)", color=TEXT, fontsize=10.5)
     _save(fig, "wer.png")

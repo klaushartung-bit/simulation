@@ -1,0 +1,7 @@
+100 mixtures; noisy 5.0 dB
+lin-pow-lin: SI-SDR unbounded 20.1 dB, mask clipped to [0,2] 20.0 dB; R_hat - R_clean 99th percentile 0.17, max 1.0
+lin-pow-log: SI-SDR unbounded 18.4 dB, mask clipped to [0,2] 18.4 dB; R_hat - R_clean 99th percentile 0.26, max 1.5
+lin-log-lin: SI-SDR unbounded -18.0 dB, mask clipped to [0,2] -1.3 dB; R_hat - R_clean 99th percentile 7.74, max 56.2
+lin-log-log: SI-SDR unbounded -14.0 dB, mask clipped to [0,2] 0.1 dB; R_hat - R_clean 99th percentile 9.13, max 54.6
+erb-log-lin: SI-SDR unbounded -13.6 dB, mask clipped to [0,2] -1.3 dB; R_hat - R_clean 99th percentile 16.41, max 56.1
+erb-log-log: SI-SDR unbounded -9.7 dB, mask clipped to [0,2] 0.3 dB; R_hat - R_clean 99th percentile 16.07, max 54.6
