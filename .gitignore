@@ -3,3 +3,6 @@ runs/*/best.pt
 __pycache__/
 *.pyc
 runs/*.log
+# in-progress logs; final ones are force-added after training
+runs/tf/log.json
+runs/mod_long/log.json
