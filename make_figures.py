@@ -315,7 +315,59 @@ def fig_wer(*paths):
     _save(fig, "wer.png")
 
 
+REP_ORDER = ["lin-pow-lin", "erb-pow-lin", "erb-pow-log", "erb-log-none", "lin-log-lin", "erb-log-lin",
+             "erb-log-log"]
+AMP_COL = {"pow": "#257de0", "log": "#f47230"}
+MOD_MARK = {"none": "o", "lin": "s", "log": "D"}
+
+
+def _rep_label(rep):
+    f, a, m = rep.split("-")
+    mod = {"none": "no modulation axis", "lin": "linear modulation", "log": "octave modulation"}[m]
+    return f"{'Linear' if f == 'lin' else 'ERB'} freq · {'power-law' if a == 'pow' else 'log'} amp · {mod}"
+
+
+def fig_reps(main_csv, reps_csv):
+    """Paired difference of every representation to the TF baseline (lin-pow-none), 1500 mixtures."""
+    from stats import load, compare
+    data, meta = load([main_csv, reps_csv])
+    for k in data:                                  # main-experiment names -> representation names
+        if "mod" in data[k]:
+            data[k]["lin-pow-lin"] = data[k]["mod"]
+    reps = [r for r in REP_ORDER if any(r in v for v in data.values())]
+    res = {r: compare(data, meta, r, "tf") for r in reps}
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4.0), sharey=True, constrained_layout=True)
+    titles = {"si_sdr": "SI-SDR (dB)", "pesq": "PESQ-WB", "estoi": "ESTOI"}
+    for ax, m in zip(axes, METRICS_FIG):
+        for i, r in enumerate(reps):
+            mean, lo, hi, _, _ = res[r][m]
+            _, a, mo = r.split("-")
+            ax.plot([lo, hi], [i, i], color=AMP_COL[a], lw=1.5, alpha=0.6, solid_capstyle="butt")
+            ax.plot(mean, i, marker=MOD_MARK[mo], color=AMP_COL[a], ms=7, ls="none",
+                    markeredgecolor="white", markeredgewidth=1.0)
+        ax.axvline(0, color=TEXT2, lw=0.8)
+        ax.set_title(f"{titles[m]}: difference to TF baseline")
+        ax.grid(axis="y", visible=False)
+    axes[0].set_yticks(range(len(reps)), [_rep_label(r) + (" (= Mod)" if r == "lin-pow-lin" else "")
+                                          for r in reps])
+    axes[0].set_ylim(len(reps) - 0.5, -0.5)
+    from matplotlib.lines import Line2D
+    h = [Line2D([], [], color=AMP_COL["pow"], lw=2, label="Power-law amplitude (|X|^0.3)"),
+         Line2D([], [], color=AMP_COL["log"], lw=2, label="Log amplitude"),
+         *[Line2D([], [], marker=MOD_MARK[k], color=TEXT2, ls="none", ms=6, label=v)
+           for k, v in [("none", "Tokens = 8 ms frames"), ("lin", "Tokens = linear modulation frames (64 ms)"),
+                        ("log", "Tokens = octave modulation frames (64 ms)")]]]
+    fig.legend(handles=h, loc="outside lower center", ncol=5, fontsize=8)
+    fig.suptitle("Log amplitude costs about 2.5 dB SI-SDR once a modulation axis is added; ERB bands with octave "
+                 "modulation are best on all three metrics\n(mean and 95 % utterance-cluster CI, 1500 test mixtures; "
+                 "TF baseline = linear freq, power-law amp, no modulation axis)", color=TEXT, fontsize=10)
+    _save(fig, "representations.png")
+
+
+METRICS_FIG = ["si_sdr", "pesq", "estoi"]
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
     {"modspec": fig_modspec, "results": fig_results, "training": fig_training, "example": fig_example,
-     "wer": fig_wer}[cmd](*sys.argv[2:])
+     "wer": fig_wer, "reps": fig_reps}[cmd](*sys.argv[2:])

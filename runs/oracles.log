@@ -1,0 +1,66 @@
+babble:-5 done
+babble:0 done
+babble:5 done
+babble:10 done
+babble:15 done
+PCAFETER:-5 done
+PCAFETER:0 done
+PCAFETER:5 done
+PCAFETER:10 done
+PCAFETER:15 done
+STRAFFIC:-5 done
+STRAFFIC:0 done
+STRAFFIC:5 done
+STRAFFIC:10 done
+STRAFFIC:15 done
+TMETRO:-5 done
+TMETRO:0 done
+TMETRO:5 done
+TMETRO:10 done
+TMETRO:15 done
+DKITCHEN:-5 done
+DKITCHEN:0 done
+DKITCHEN:5 done
+DKITCHEN:10 done
+DKITCHEN:15 done
+DWASHING:-5 done
+DWASHING:0 done
+DWASHING:5 done
+DWASHING:10 done
+DWASHING:15 done
+OOFFICE:-5 done
+OOFFICE:0 done
+OOFFICE:5 done
+OOFFICE:10 done
+OOFFICE:15 done
+TBUS:-5 done
+TBUS:0 done
+TBUS:5 done
+TBUS:10 done
+TBUS:15 done
+PSTATION:-5 done
+PSTATION:0 done
+PSTATION:5 done
+PSTATION:10 done
+PSTATION:15 done
+SPSQUARE:-5 done
+SPSQUARE:0 done
+SPSQUARE:5 done
+SPSQUARE:10 done
+SPSQUARE:15 done
+
+| Representation (freq-amp-mod) | SI-SDR (dB) | PESQ | ESTOI |
+|---|---|---|---|
+| noisy | 5.0 | 1.94 | 0.740 |
+| lin-pow-none | 21.6 | 3.95 | 0.958 |
+| lin-pow-lin | 19.8 | 3.23 | 0.878 |
+| lin-pow-log | 18.0 | 2.83 | 0.818 |
+| lin-log-none | 21.6 | 3.95 | 0.958 |
+| lin-log-lin | -17.6 | 1.68 | 0.764 |
+| lin-log-log | -13.4 | 1.65 | 0.734 |
+| erb-pow-none | 20.8 | 3.84 | 0.956 |
+| erb-pow-lin | 19.5 | 3.18 | 0.873 |
+| erb-pow-log | 17.8 | 2.83 | 0.812 |
+| erb-log-none | 20.8 | 3.84 | 0.956 |
+| erb-log-lin | -12.7 | 1.70 | 0.763 |
+| erb-log-log | -9.1 | 1.68 | 0.744 |
