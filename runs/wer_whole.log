@@ -1,0 +1,99 @@
+transcripts: 380 of 380 test utterances (0 missing)
+374 of 380 utterances kept (<= 29.5 s, complete transcript)
+WER set: 800 mixtures, 2.74 h per condition
+babble:-5 done (696s)
+babble:0 done (775s)
+babble:5 done (828s)
+babble:10 done (876s)
+PCAFETER:-5 done (989s)
+PCAFETER:0 done (1039s)
+PCAFETER:5 done (1084s)
+PCAFETER:10 done (1132s)
+STRAFFIC:-5 done (1179s)
+STRAFFIC:0 done (1222s)
+STRAFFIC:5 done (1269s)
+STRAFFIC:10 done (1316s)
+TMETRO:-5 done (1362s)
+TMETRO:0 done (1411s)
+TMETRO:5 done (1463s)
+TMETRO:10 done (1511s)
+DKITCHEN:-5 done (1559s)
+DKITCHEN:0 done (1608s)
+DKITCHEN:5 done (1659s)
+DKITCHEN:10 done (1707s)
+DWASHING:-5 done (1754s)
+DWASHING:0 done (1801s)
+DWASHING:5 done (1847s)
+DWASHING:10 done (1895s)
+OOFFICE:-5 done (1942s)
+OOFFICE:0 done (1990s)
+OOFFICE:5 done (2039s)
+OOFFICE:10 done (2086s)
+TBUS:-5 done (2132s)
+TBUS:0 done (2180s)
+TBUS:5 done (2227s)
+TBUS:10 done (2276s)
+PSTATION:-5 done (2368s)
+PSTATION:0 done (2416s)
+PSTATION:5 done (2464s)
+PSTATION:10 done (2513s)
+SPSQUARE:-5 done (2563s)
+SPSQUARE:0 done (2609s)
+SPSQUARE:5 done (2655s)
+SPSQUARE:10 done (2700s)
+wrote results/wer/wer_base.en_whole.csv
+Mixtures per condition: 800, unique utterances: 329, reference words per condition: 28384
+
+Corpus WER (%) by input SNR
+
+| Condition | -5 dB | +0 dB | +5 dB | +10 dB | All |
+|---|---|---|---|---|---|
+| tf | 34.8 | 18.4 | 8.1 | 6.4 | 16.9 |
+| mod | 36.1 | 19.4 | 8.6 | 6.0 | 17.5 |
+| mod_long | 36.3 | 19.4 | 8.9 | 6.8 | 17.8 |
+| oracle_mag | 4.2 | 4.7 | 4.1 | 5.2 | 4.5 |
+| oracle_mod | 6.5 | 5.3 | 4.1 | 4.6 | 5.1 |
+
+Corpus WER (%) by noise type, all SNRs pooled
+
+| Noise | tf | mod | mod_long | oracle_mag | oracle_mod |
+|---|---|---|---|---|---|
+| babble | 53.6 | 51.6 | 53.1 | 4.5 | 8.5 |
+| PCAFETER | 32.7 | 36.4 | 36.1 | 5.2 | 6.3 |
+| STRAFFIC | 12.5 | 14.6 | 13.7 | 5.5 | 4.6 |
+| TMETRO | 14.6 | 12.9 | 13.8 | 2.8 | 3.8 |
+| DKITCHEN | 6.7 | 7.3 | 8.0 | 4.1 | 4.1 |
+| DWASHING | 4.9 | 4.6 | 4.6 | 4.5 | 4.1 |
+| OOFFICE | 4.4 | 4.4 | 4.7 | 3.6 | 4.1 |
+| TBUS | 6.1 | 4.7 | 5.5 | 5.1 | 5.4 |
+| PSTATION | 24.0 | 27.5 | 27.4 | 4.9 | 5.9 |
+| SPSQUARE | 13.6 | 14.7 | 14.9 | 5.4 | 4.6 |
+
+Paired WER differences (points; negative = fewer errors), 95 % utterance-cluster bootstrap CI
+
+| Comparison | -5 dB | +0 dB | +5 dB | +10 dB | All |
+|---|---|---|---|---|---|
+| mod - tf | +1.3 [-0.3, +2.8] | +0.9 [-0.6, +2.4] | +0.5 [-0.6, +1.4] | -0.4 [-1.9, +0.6] | +0.6 [-0.1, +1.2] |
+| mod_long - tf | +1.5 [-0.3, +3.3] | +0.9 [-0.4, +2.1] | +0.7 [-0.5, +1.8] | +0.4 [-0.2, +0.9] | +0.9 [+0.2, +1.5] |
+| oracle_mag - tf | -30.6 [-36.0, -25.5] | -13.8 [-17.3, -10.6] | -4.1 [-5.7, -2.5] | -1.2 [-2.1, -0.3] | -12.4 [-14.3, -10.5] |
+| oracle_mod - tf | -28.4 [-33.2, -23.8] | -13.2 [-16.5, -10.1] | -4.1 [-5.8, -2.4] | -1.8 [-2.9, -0.9] | -11.8 [-13.5, -10.2] |
+
+Mean SI-SDR (dB) of the decoded signals on these mixtures (the clean signal is the reference)
+
+| Condition | SI-SDR (dB) |
+|---|---|
+| tf | 11.52 |
+| mod | 12.00 |
+| mod_long | 12.97 |
+| oracle_mag | 20.10 |
+| oracle_mod | 18.31 |
+
+Decoder behaviour: share of outputs that needed temperature fallback, that are still repetitive after it (compression ratio > 2.4), or that were dropped as no-speech; mean insertions per utterance
+
+| Condition | Fallback (%) | Still repetitive (%) | No-speech (%) | Insertions / utt |
+|---|---|---|---|---|
+| tf | 4.4 | 0.0 | 1.1 | 0.54 |
+| mod | 4.6 | 0.0 | 0.5 | 0.38 |
+| mod_long | 4.1 | 0.0 | 0.1 | 0.53 |
+| oracle_mag | 0.0 | 0.0 | 0.0 | 0.14 |
+| oracle_mod | 0.1 | 0.0 | 0.0 | 0.20 |
