@@ -33,12 +33,20 @@ The modulation-domain model also keeps the noisy modulation phase.
 | | Source | Use |
 |---|---|---|
 | Clean speech | 2,650 LibriSpeech utterances, 24 speakers, 9.2 h, 16 kHz, distributed in the *Degraded Librispeech* Zenodo record (doi:10.5281/zenodo.8380442, CC-BY-4.0, file `clean_ls.tar.gz`) | split by speaker: 18 train / 2 val / 4 test |
-| Recorded noise | DEMAND (doi:10.5281/zenodo.1227121, CC-BY-4.0), channel 1: cafeteria, street traffic, metro, kitchen, washing machine | each 300 s recording split in time: 60 % train / 10 % val / 30 % test |
-| Synthetic noise | white, pink, speech-shaped noise 100 % amplitude-modulated at 4 Hz, 8-talker babble (from the same speaker split, never the target talker) | generated on the fly |
+| Recorded noise | DEMAND (doi:10.5281/zenodo.1227121, CC-BY-4.0), channel 1 of nine environments: cafeteria, street traffic, metro, kitchen, washing machine, office, bus, train station, public square | each 300 s recording split in time: 60 % train / 10 % val / 30 % test |
+| Babble | 8 LibriSpeech talkers summed, drawn from the same speaker split, never the target talker | generated on the fly |
+| Transcripts (WER only) | word tier of the Montreal-Forced-Aligner TextGrids of Lugosch et al. (doi:10.5281/zenodo.2619474); all 380 test utterances are from LibriSpeech train-clean-100 | references for `wer_eval.py`; 6 utterances whose alignment contains `<unk>` are excluded |
 
 Training mixtures are generated on the fly with SNR drawn uniformly from −7.5 to 17.5 dB and a
-random level. The test grid is 9 noise types × {−5, 0, 5, 10, 15} dB × 30 mixtures of 6 s =
-1,350 mixtures from the 4 unseen test speakers.
+random level. The test grid is 10 noise types × {−5, 0, 5, 10, 15} dB × 30 mixtures of 6 s =
+1,500 mixtures from the 4 unseen test speakers. No synthetic stationary noise (white, pink) is used.
+
+The WER test set uses full-length utterances instead (mean 12.5 s, at most 17.2 s): 10 noise types ×
+{−5, 0, 5, 10} dB × 20 utterances = 800 mixtures per condition, ~28,000 reference words. Each
+enhancement model runs on 4 s chunks with 50 % overlap and periodic-Hann cross-fades (exact
+reconstruction for an identity model). Whisper base.en decodes every condition with the fallback rule of
+`whisper.transcribe()` (greedy first; temperatures 0.2–1.0 when the output is repetitive or
+improbable), which prevents the repetition loops that plain greedy decoding produced on noisy babble.
 
 LibriSpeech itself (openslr.org) and Hugging Face were not reachable from this environment;
 the Zenodo copy above was.
@@ -46,9 +54,14 @@ the Zenodo copy above was.
 ## Reproduce
 
 ```bash
-pip install torch scipy soundfile pystoi matplotlib
+pip install torch scipy soundfile pystoi matplotlib openai-whisper jiwer
 pip install "setuptools<75" wheel cython && pip install --no-build-isolation pesq
-python prepare_data.py                     # downloads ~1.4 GB into data/
+python prepare_data.py --wer               # ~3.1 GB into data/ (without --wer: ~1.9 GB, no WER)
+./run_all.sh        # train TF, modulation and long-trained modulation models, evaluate, statistics
+./run_wer.sh        # Whisper WER on clean, noisy and enhanced speech
+./run_reps.sh       # log-frequency / log-amplitude / log-modulation variants and oracle ceilings
+./run_wer_reps.sh   # WER of those variants
+# or step by step:
 python train.py --domain mod --steps 2000 --out runs/mod        # ~7 min on 4 CPU cores
 python train.py --domain tf  --steps 2000 --out runs/tf         # ~40 min on 4 CPU cores
 python train.py --domain mod --steps 8000 --out runs/mod_long   # ~28 min
@@ -66,7 +79,9 @@ python make_figures.py example runs/tf/best.pt runs/mod/best.pt
 | `modenh/transforms.py` | STFT → modulation transform and its exact inverse |
 | `modenh/data.py` | speech loading, speaker split, noise generation, SNR mixing |
 | `modenh/models.py` | Transformer mask estimators for both domains |
-| `train.py`, `evaluate.py`, `make_figures.py` | experiment scripts |
+| `modenh/reps.py` | ERB / log-amplitude / octave-modulation representations |
+| `train.py`, `evaluate.py`, `oracles.py`, `wer_eval.py`, `stats.py`, `make_figures.py` | experiment scripts |
+| `results/wer/` | per-utterance Whisper hypotheses and edit counts, WER summary tables |
 | `results/metrics.csv` | per-mixture SI-SDR, PESQ-WB, ESTOI for every condition |
 | `results/tables.md`, `results/figures/` | summary tables and figures |
 | `results/audio/` | example mixtures and outputs (0 dB SNR) |

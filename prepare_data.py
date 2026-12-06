@@ -2,8 +2,13 @@
 
 Clean speech : Degraded Librispeech, clean part  (doi:10.5281/zenodo.8380442, CC-BY-4.0)
 Noise        : DEMAND, 16 kHz, nine environments (doi:10.5281/zenodo.1227121, CC-BY-4.0)
+
+With --wer, also what wer_eval.py needs (~1.2 GB more):
+Transcripts  : LibriSpeech word alignments of Lugosch et al. (doi:10.5281/zenodo.2619474)
+ASR model    : OpenAI Whisper base.en and small.en checkpoints (MIT licence), via whisper.load_model
 """
 import os
+import sys
 import subprocess
 import tarfile
 
@@ -27,4 +32,14 @@ if __name__ == "__main__":
         print("extracting clean speech", flush=True)
         with tarfile.open(os.path.join(RAW, "clean_ls.tar.gz")) as t:
             t.extractall(os.path.join(ROOT, "clean_ls"), filter="data")
+    if "--wer" in sys.argv:
+        path = os.path.join(RAW, "librispeech_alignments.zip")
+        if not os.path.exists(path):
+            print("downloading librispeech_alignments.zip", flush=True)
+            subprocess.run(["curl", "-sSL", "--retry", "4", "-o", path,
+                            "https://zenodo.org/records/2619474/files/librispeech_alignments.zip?download=1"],
+                           check=True)
+        import whisper
+        for name in ["base.en", "small.en"]:
+            whisper.load_model(name, device="cpu", download_root=os.path.join(ROOT, "whisper"))
     print("done")
