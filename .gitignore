@@ -1,0 +1,4 @@
+data/
+runs/*/best.pt
+__pycache__/
+*.pyc
