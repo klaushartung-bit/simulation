@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine hearing versus people</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an acoustics desk's reference sheet, dense and exact
+   IDEA the colour-zoned noise chart posted on a plant wall, here per talker and noise scene
+   PICTURE two full-width grids of SNR cells, filled by class, quietest scene on the left
+   COLOUR ice band #dff1f7, ink #06222e, white panels; status green, amber, orange, red carry the classes
+   TYPE Space Grotesk 500 titles + Inter text and figures
+   LAYOUT title and distance control on the ice band; the two grids stacked at full width; basis and sources after */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#06222e);--band:light-dark(#dff1f7,#0b3242);--ink:light-dark(#06222e,#e6f3f7);--muted:light-dark(#3f5a66,#a3bcc6);--rule:light-dark(#c6dbe3,#21495a);--panel:light-dark(#ffffff,#0a2c3a);--good:#0aac23;--fair:#fbb315;--poor:#f18a59;--bad:#dc3c3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:500;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(28px,3.8vw,44px);text-wrap:balance;max-width:30ch}
+h2{font-size:24px;margin-bottom:6px}
+h3{font-size:18px;margin-bottom:8px}
+a{color:inherit}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px)}
+.top{background:var(--band);display:grid;gap:18px;grid-template-columns:minmax(0,1fr) auto;align-items:end}
+.lede{margin:12px 0 0;max-width:72ch;color:var(--muted)}
+.ctl{display:grid;gap:6px}
+.ctl span{font-size:14px;color:var(--muted)}
+.seg{display:flex;flex-wrap:wrap;gap:4px;max-width:500px}
+.seg button{font:600 15px/1 Inter,system-ui,sans-serif;min-width:44px;height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer;white-space:nowrap}
+.seg button:hover{border-color:var(--ink)}
+.seg button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grids{display:grid;gap:36px;grid-template-columns:minmax(0,1fr)}
+.panel h2 small{font:400 15px Inter,system-ui,sans-serif;color:var(--muted);letter-spacing:0;margin-left:6px}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 12px;padding:0;list-style:none;font-size:14px}
+.key li{display:flex;align-items:center;gap:6px}
+.key em{font-style:normal;color:var(--muted)}
+.chip{display:inline-grid;place-items:center;width:30px;height:20px;border-radius:4px;font:600 11px Inter,system-ui,sans-serif}
+.chip.wide{width:auto;padding:0 6px;white-space:nowrap}
+.scroll{overflow-x:auto}
+table.g{border-collapse:separate;border-spacing:2px;width:100%;font-variant-numeric:tabular-nums}
+.g th{font-size:13px;font-weight:600;text-align:center;padding:4px 2px;vertical-align:bottom;line-height:1.2;hyphens:manual}
+.g thead th:not(.rl){width:6.4%}
+.g th b{display:block;font-weight:400;color:var(--muted);white-space:nowrap}
+.g th.rl,.g td.rl{text-align:left;font-weight:600;font-size:14px;padding:0 6px 0 0;white-space:nowrap}
+.g td.tk{font-size:14px;color:var(--muted);padding:0 6px 0 0;text-align:left}
+.g tr.gap td{padding-top:6px}
+.g td.c{height:30px;min-width:44px;text-align:center;font-weight:600;font-size:14px;border-radius:4px;cursor:default;white-space:nowrap}
+.k-good{background:var(--good);color:#fff}.k-fair{background:var(--fair);color:#0b0b0b}.k-poor{background:var(--poor);color:#0b0b0b}.k-bad{background:var(--bad);color:#fff}
+.note{font-size:14px;color:var(--muted);margin:10px 0 0}
+.basis{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));border-top:1px solid var(--rule)}
+table.b{border-collapse:collapse;width:100%;font-size:14px}
+.b th,.b td{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.b th{font-weight:600;color:var(--muted)}
+.b td.n{white-space:nowrap}
+ul.lim{margin:0;padding-left:20px;font-size:15px}
+ul.lim li{margin-bottom:6px}
+.src{font-size:14px;columns:2 320px;column-gap:28px;margin:0;padding-left:20px}
+.src li{break-inside:avoid;margin-bottom:4px}
+#tip{position:fixed;z-index:9;pointer-events:none;max-width:320px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.45;padding:8px 10px;border-radius:6px;opacity:0;transition:opacity .12s}
+#tip.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#tip{transition:none}}
+@media(max-width:700px){.top{grid-template-columns:minmax(0,1fr)}.g td.c{min-width:40px;font-size:13px}.g th{font-size:12px}}
+
+:root{--same:light-dark(#d9e4e9,#2b4855);--fail:light-dark(#46555c,#8b9ca4);--failink:light-dark(#fff,#06222e)}
+.v-better{background:var(--good);color:#fff}.v-worse{background:var(--bad);color:#fff}
+.v-same{background:var(--same);color:var(--ink)}.v-fail{background:var(--fail);color:var(--failink)}
+.v-unclear{background:repeating-linear-gradient(135deg,var(--same) 0 5px,transparent 5px 10px);color:var(--ink);box-shadow:inset 0 0 0 1px var(--rule)}
+.v-none{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1px var(--rule)}
+.g td.h{height:30px;text-align:center;font-size:13px;font-weight:600;border-radius:4px;box-shadow:inset 0 0 0 1px var(--rule);white-space:nowrap}
+.g td.c{font-size:16px}
+.g td.rl small{display:block;font-weight:400;font-size:12px;color:var(--muted);white-space:normal;max-width:30ch}
+.g tr.ref td{padding-bottom:4px}
+.g tr.snr td{font-size:13px;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+.g tr.snr td.rl{text-align:left;font-weight:400}
+.ctls{display:grid;gap:14px}
+.seg.v{max-width:520px}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+.t th,.t td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.t th{font-weight:600;color:var(--muted)}.t td:first-child{white-space:nowrap;font-weight:600}
+</style></head><body>
+<header class="band top">
+  <div><h1>At 1 m, robots match or beat people only in quiet homes; with voices around they fall behind, in factories both fail, and only a microphone at the mouth wins</h1>
+  <p class="lede">Each cell compares a machine with a listener with normal hearing at the same spot and the same speech-to-noise ratio (SNR). ▲ better, = as good, ▼ worse. Hover over a cell for the SNR, both classes and the evidence. The machine rows are estimates from published comparisons and our own simulation, not measurements in these scenes.</p></div>
+  <div class="ctls">
+    <div class="ctl"><span id="vl">Talker</span><div class="seg v" id="vseg" role="group" aria-labelledby="vl"></div></div>
+    <div class="ctl"><span id="dl">Distance from the mouth (m)</span><div class="seg" id="seg" role="group" aria-labelledby="dl"></div></div>
+  </div>
+</header>
+<main>
+<section class="band grids">
+  <div class="panel"><h2>Understanding words <small id="d0"></small></h2>
+    <ul class="key" id="k0"></ul><div class="scroll"><table class="g" id="t0"></table></div></div>
+  <div class="panel"><h2>Finding the talker's direction <small id="d1"></small></h2>
+    <ul class="key" id="k1"></ul><div class="scroll"><table class="g" id="t1"></table></div></div>
+</section>
+<section class="band" style="padding-top:0">
+  <h2>Targets depend on SNR: what people achieve per SNR band, and the best machine now</h2>
+  <p class="note" style="margin:4px 0 14px">A robot that should hear like a person needs a target per SNR band, not one number. Times are for an alert listener and a talker who starts unexpectedly; values marked ≈ are approximate, partly judged (basis below).</p>
+  <div class="scroll"><table class="t"><thead><tr><th>SNR (dB)</th><th>Words (people)</th><th>Direction (people)</th><th>Time to notice</th><th>Time to face the talker</th><th>Best machine now</th></tr></thead><tbody><tr><td>≥ +15</td><td>Good, ≥ 100 %</td><td>As in quiet</td><td>≈ 0.15–0.25 s</td><td>starts ≈ 0.25–0.3 s, on target ≈ 0.5–0.8 s</td><td>Lab ASR as good; arrays finer (≈ 1–2°), a direction every 10–100 ms; a robot head turn adds its own time</td></tr><tr><td>+3 to +15</td><td>Good, 99–100 %</td><td>As in quiet</td><td>≈ 0.2–0.4 s if attending</td><td>starts ≈ 0.3–0.4 s, on target ≈ 0.6–1 s</td><td>Lab ASR as good; one-mic ASR in a room worse; classical arrays as good or finer</td></tr><tr><td>0 to +3</td><td>Fair, 97–99 %</td><td>As in quiet</td><td>≈ 0.2–0.4 s if attending</td><td>starts ≈ 0.3–0.4 s, on target ≈ 0.6–1 s</td><td>ASR in a room worse; classical arrays degrading; noise-aware arrays hold</td></tr><tr><td>−6 to 0</td><td>Fair to poor, 73–97 %</td><td>Degraded: front/back errors</td><td>≈ 0.3–1 s</td><td>starts ≈ 0.4–0.6 s, on target ≈ 1–2 s</td><td>Only lab ASR keeps up; classical arrays worse; VADs near chance in babble at −5 dB</td></tr><tr><td>−12 to −6</td><td>Bad, 19–73 %</td><td>Degraded (Poor below −10)</td><td>≈ 0.3–1 s</td><td>≈ 1–2 s, with corrections</td><td>Lab ASR as good to slightly worse; robot ASR worse; noise-aware arrays better in steady noise</td></tr><tr><td>−15 to −12</td><td>Lost, 6–19 %</td><td>Poor (18 % correct at −18 dB)</td><td>≈ 0.5–2 s, often missed</td><td>searching, several seconds</td><td>Nothing recognises words; noise-aware arrays (steady noise) still locate</td></tr><tr><td>&lt; −15</td><td>Lost, &lt; 6 %</td><td>Poor</td><td>Likely missed</td><td>Fails</td><td>Only noise-aware arrays in steady noise; a headset mic lifts the talker ≈ 30 dB</td></tr></tbody></table></div>
+</section>
+<section class="band basis">
+<div><h3>Words: how far each machine sits from people</h3><table class="b"><thead><tr><th>System</th><th>Shift, steady noise (dB)</th><th>Shift, voices in noise (dB)</th><th>Evidence</th></tr></thead><tbody><tr><td>Our simulation</td><td>-0.4 to +2.0</td><td>+5.4 to +10.6</td><td>Own runs (REPORT.md): noise-induced word errors converted to the matrix-test curve.</td></tr><tr><td>Our simulation + enhancer</td><td>+0.8 to +4.7</td><td>+5.8 to +10.1</td><td>Own runs: the enhancer raised word errors at every SNR.</td></tr><tr><td>Best one-mic ASR, clean recording</td><td>-2.0 to +2.0</td><td>+0.0 to +3.0</td><td>Better than people in speech-shaped noise, on par in pub noise; 1.8 dB behind in Spanish babble; QuickSIN SNR loss 2.1 dB (normal range 0–3 dB).</td></tr><tr><td>Best one-mic ASR on a robot</td><td>+6.0 to +12.0</td><td>+6.0 to +12.0</td><td>At least 5.9 dB behind people in reverberant rooms (Whisper, 2025); 12.3 dB in spatial scenes for a 2018 recogniser.</td></tr><tr><td>Best mic array + ASR on a robot</td><td>+0.0 to +9.0</td><td>+0.0 to +9.0</td><td>Judged: the room gap (6–12 dB) minus an array gain of about 3–6 dB in diffuse noise; 5.3 dB of the 12.3 dB gap was put down to missing spatial processing.</td></tr><tr><td>Headset mic on the talker + ASR</td><td>-2.0 to +2.0</td><td>+0.0 to +3.0</td><td>Same recogniser as the clean-recording row, but the microphone hears the speech about 30 dB louder than at 1 m; the noise stays the same.</td></tr></tbody></table><p class="note">Shift = extra SNR the machine needs to match people; negative = needs less. The lower ends −2 dB (clean recording) and the whole array row are judged: no study gave a size. Speech-like scenes: TV room, café, dinner party, restaurant, food court.</p></div>
+<div><h3>Our simulation: word errors converted into a shift</h3><table class="b"><thead><tr><th>System</th><th>Noise</th><th>WER at −5 / 0 / +5 dB (%)</th><th>WER on clean speech (%)</th><th>Shift (dB)</th></tr></thead><tbody><tr><td>Whisper base.en</td><td>9 DEMAND noises</td><td>21.5 / 9.1 / 5.0</td><td>4.1 / 5.5 / 4.0</td><td>-0.4 / +0.4 / +2.0</td></tr><tr><td>Whisper base.en</td><td>8-talker babble</td><td>98.3 / 63.3 / 22.2</td><td>3.2 / 3.8 / 4.5</td><td>+10.6 / +9.4 / +9.6</td></tr><tr><td>+ enhancer</td><td>9 DEMAND noises</td><td>29.4 / 14.5 / 6.8</td><td>4.1 / 5.5 / 4.0</td><td>+0.8 / +2.7 / +4.7</td></tr><tr><td>+ enhancer</td><td>8-talker babble</td><td>97.1 / 68.0 / 24.3</td><td>3.2 / 3.8 / 4.5</td><td>+10.1 / +9.8 / +10.0</td></tr></tbody></table><p class="note">Shift = test SNR − SNR at which a matrix-test listener misses as many words as the noise added (WER minus clean WER), so the recogniser's own errors on clean speech (≈ 4–5 %) are ignored. Different sentences, SNR unweighted over the whole utterance; for babble the lower end is lowered by 4 dB (judged), because people also need more SNR in babble. Whisper base.en with babble at −5 dB recognised almost nothing (WER ≈ 98 %).</p></div>
+<div><h3>Direction: class limits used for the arrays</h3><table class="b"><thead><tr><th>System</th><th>Limits, steady noise (dB)</th><th>Limits, voices in noise (dB)</th><th>Evidence</th></tr></thead><tbody><tr><td>Our simulation</td><td>none</td><td>none</td><td>The repository has no localization model; one channel carries no direction.</td></tr><tr><td>Robot mic array, classical</td><td>+10, +5, -5 (±3)</td><td>+10, +5, -5 (±5)</td><td>0.7–1.8° for one still talker in a room with 0.55 s reverberation (LOCATA, 12-mic robot head); accuracy falls sharply as SNR nears 0 dB.</td></tr><tr><td>Robot mic array, noise-aware</td><td>+5, -10, -20 (±3)</td><td>no evidence</td><td>High accuracy down to −10 dB with 8 mics when the noise is known (GSVD-MUSIC); drone detection at about −15 dB (HARK); 5.3° at 0 dB in simulation (NeuralMUSIC). No evidence with competing voices.</td></tr></tbody></table><p class="note">Limits = lowest SNR for: finer than people (≈ 1–2°), as people in quiet, degraded; below the last, poor. All limits are judged from the cited results, which use different arrays, rooms and noises; ± = uncertainty used for the unclear verdict. People: about 1.5° straight ahead (Makous &amp; Middlebrooks, as cited), within a few degrees elsewhere.</p></div>
+<div><h3>Times: where the approximate values come from</h3><table class="b"><thead><tr><th>Quantity</th><th>Value</th><th>Basis</th></tr></thead><tbody><tr><td>Reaction to a clearly audible sound</td><td>≈ 0.15–0.25 s</td><td>Simple reaction time ≈ 0.15–0.2 s; louder by 10 dB is only ≈ 7–9 ms faster at moderate levels (0.67–0.9 ms per dB, PMC5306307).</td></tr><tr><td>Gaze/head starts towards a sound in quiet</td><td>≈ 0.25–0.3 s</td><td>280 ± 40 ms in normal-hearing adults; 370–540 ms with one ear plugged (PubMed 32792116).</td></tr><tr><td>Head reaches the talker</td><td>≈ +0.2–0.5 s</td><td>Depends on angle; one report: 60° in about 0.55 s (secondary). Judged.</td></tr><tr><td>Slower in noise</td><td>+0.1–0.3 s and more</td><td>Onset delays shrink as SNR improves (PMC12770804); slower responses in noise (Ausili et al. 2025). Size judged.</td></tr><tr><td>Near the masked threshold</td><td>≈ 0.3–2 s</td><td>Judged: detection needs 0.1–0.25 s of integration and waiting for a louder syllable; front/back errors need a second head turn.</td></tr><tr><td>Machine detection (VAD)</td><td>a decision per 10–32 ms frame</td><td>Silero uses 32 ms frames; smoothing adds ≈ 0.1–0.3 s (judged). TEN VAD at chance in −5 dB babble (AUC 0.51).</td></tr><tr><td>Machine direction</td><td>an estimate per 10–100 ms</td><td>DCASE/STARSS23 labels at 100 ms; robot head turns add mechanical time (not covered).</td></tr></tbody></table><p class="note">No study found gives times to notice or to face a talker at stated SNRs; the bands combine the anchors above with the SNR classes. Treat the ranges as order-of-magnitude targets.</p></div>
+<div><h3>Absolute limits now</h3><ul class="lim"><li>Physics first: SNR falls 6 dB per doubling of distance. A normal voice at 1 m is 26–37 dB below factory noise (85–95 dB(A)); no algorithm or listener recovers words there from a distant microphone. A microphone at the mouth gains ≈ 30 dB over 1 m: headsets, not algorithms, solve factories.</li><li>Arrays cannot buy much: in diffuse noise the gain of a well-spaced array is at most about 10·log10(number of microphones) dB at high frequencies, much less below ≈ 1 kHz on a head-sized robot; superdirective designs amplify microphone self-noise (approximate, from array theory).</li><li>Rooms: the best single-microphone recogniser loses ≥ 5.9 dB to people in reverberant rooms; in distant multi-talker conversation (CHiME-6) even ensembles of the best 2024 systems get more than 30 % of words wrong (NOTSOFAR-1 meetings: best ≈ 11 %).</li><li>Enhancement in front of a strong recogniser does not help: our enhancer raised WER by 2–4 points, and published analyses blame processing artifacts, not residual noise.</li><li>Direction: arrays beat people in quiet (≈ 1° vs a few degrees) and in steady, known noise, but no published method finds a chosen talker among other voices at negative SNR; our own pipeline has one channel and no direction at all.</li><li>Times: machines can decide every 10–100 ms, faster than people (≈ 0.25–0.3 s to start orienting), but only where they are reliable; near 0 dB and in babble, voice detectors fall to chance.</li><li>Evidence limits: machine results come from other tests (sentence tests, simulated rooms, one recogniser size or language); I mapped them onto these scenes with judged shifts. Results after mid-2026 are not included.</li></ul></div>
+</section>
+<section class="band" style="padding-top:0"><h3>Sources</h3><ul class="src">
+  <li><a href="https://doi.org/10.1121/10.0032473">Patman &amp; Chodroff 2024, humans vs Whisper/wav2vec 2.0 in noise</a></li>
+  <li><a href="https://pubs.aip.org/asa/jel/article/4/9/095202/3311832/Comparing-human-and-machine-speech-recognition-in">Slaney &amp; Fitzgerald 2024, QuickSIN for ASR (as summarised)</a></li>
+  <li><a href="https://sciencedirect.com/science/article/abs/pii/S0885230825000816">ASR vs listeners in Spanish babble and reverberation, 2025 (abstract only)</a></li>
+  <li><a href="https://www.isca-archive.org/interspeech_2025/hoffner25_interspeech.html">Hoffner et al. 2025, hearing deficits of Whisper (abstract only)</a></li>
+  <li><a href="https://www.sciencedirect.com/science/article/abs/pii/S0885230817301705">Spille, Kollmeier &amp; Meyer 2018, human vs ASR in complex scenes (abstract only)</a></li>
+  <li><a href="https://grason-stadler.com/education/guides/quicksin">QuickSIN SNR-loss categories</a></li>
+  <li><a href="https://arxiv.org/abs/2212.04356">Radford et al. 2022, Whisper (noise robustness)</a></li>
+  <li><a href="https://arxiv.org/abs/2507.18161">Review of CHiME-7/8 distant ASR: CHiME-6 tcpWER above 30 %</a></li>
+  <li><a href="https://arxiv.org/abs/2201.06685">Iwamoto et al. 2022, enhancement artifacts hurt ASR</a></li>
+  <li><a href="https://arxiv.org/abs/1909.01008">Evers et al., LOCATA challenge</a></li>
+  <li><a href="https://arxiv.org/abs/2504.03373">GPU GSVD-MUSIC for robot audition, 2025</a></li>
+  <li><a href="https://arxiv.org/abs/2606.18664">NeuralMUSIC, robot sound localization, 2026</a></li>
+  <li><a href="https://advanced.onlinelibrary.wiley.com/doi/10.1002/aisy.202000050">Nakadai 2020, robot audition review</a></li>
+  <li><a href="https://arxiv.org/abs/2306.09126">STARSS23 (DCASE SELD), 100 ms annotation resolution</a></li>
+  <li><a href="https://arxiv.org/abs/2610.14607">Kumar et al. 2026, VADs in noise (TEN VAD at chance in −5 dB babble)</a></li>
+  <li><a href="https://doi.org/10.1121/1.399186">Makous &amp; Middlebrooks 1990, human localization (as cited)</a></li>
+  <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5306307">Simple reaction time for broadband sounds vs pure tones</a></li>
+  <li><a href="https://pubmed.ncbi.nlm.nih.gov/32792116/">Sound localization latency, normal and simulated unilateral loss</a></li>
+  <li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12770804/">Head movement onset vs SNR, unilateral hearing loss 2025</a></li>
+  <li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12101201/">Ausili et al. 2025, localization and response time in noise</a></li>
+  <li><a href="https://jcaa.caa-aca.ca/index.php/jcaa/article/view/568">Bradley 1986, Canadian homes</a></li>
+  <li><a href="https://zenodo.org/records/3386569">ARTE database, Weisser et al. 2019</a></li>
+  <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10699887/">ARTE scene levels (PMC10699887)</a></li>
+  <li><a href="https://www.nonoise.org/library/household/">nonoise.org, typical household levels</a></li>
+  <li><a href="https://www.asha.org/siteassets/ais/ais-home-community-recreational-noise.pdf">ASHA, kitchen appliance measurements</a></li>
+  <li><a href="https://research.mpu.edu.mo/en/publications/noise-in-restaurants-levels-and-mathematical-model/">Hong Kong restaurant noise survey</a></li>
+  <li><a href="https://www.osha.gov/otm/section-3-health-hazards/chapter-5">OSHA Technical Manual, noise</a></li>
+  <li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4080118/">Malaysian manufacturing noise survey</a></li>
+  <li><a href="https://nepis.epa.gov/Exe/ZyPDF.cgi/P100CWGS.PDF?Dockey=P100CWGS.PDF">Pearsons, Bennett &amp; Fidell 1977, speech levels</a></li>
+</ul></section>
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+{
+const D = {"distances": [{"name": "MRP (25 mm)", "short": "MRP", "off": 29.96}, {"name": "0.1 m", "short": "0.1", "off": 19.47}, {"name": "0.2 m", "short": "0.2", "off": 13.74}, {"name": "0.5 m", "short": "0.5", "off": 5.96}, {"name": "1 m", "short": "1", "off": 0.0}, {"name": "2 m", "short": "2", "off": -5.99}, {"name": "5 m", "short": "5", "off": -13.93}, {"name": "7.5 m", "short": "7.5", "off": -17.45}, {"name": "10 m", "short": "10", "off": -19.95}], "mrp": 29.96, "scenarios": [{"key": "home_quiet", "label": "Quiet home", "long": "Home, quiet background", "noise": 35, "group": "steady"}, {"key": "home_typical", "label": "Home, 24 h", "long": "Home, 24-h average with occupants", "noise": 46, "group": "steady"}, {"key": "microwave", "label": "Micro­wave", "long": "Kitchen, microwave oven running", "noise": 57, "group": "steady"}, {"key": "home_busy", "label": "TV room", "long": "Living room, loud TV + kitchen", "noise": 59, "group": "speech"}, {"key": "cafe", "label": "Café", "long": "Cafe, babble", "noise": 66, "group": "speech"}, {"key": "dinner_party", "label": "Dinner party", "long": "Dinner party, babble", "noise": 69, "group": "speech"}, {"key": "stove_fan", "label": "Stove fan", "long": "Kitchen, stove extractor fan", "noise": 71, "group": "steady"}, {"key": "restaurant", "label": "Restau­rant", "long": "Restaurant, occupied", "noise": 74, "group": "speech"}, {"key": "food_court", "label": "Food court", "long": "Food court, babble", "noise": 77, "group": "speech"}, {"key": "blender", "label": "Blender", "long": "Kitchen, blender", "noise": 84, "group": "steady"}, {"key": "factory_85", "label": "Factory", "long": "Factory floor, moderate", "noise": 85, "group": "steady"}, {"key": "vacuum", "label": "Vacuum cleaner", "long": "Vacuum cleaner", "noise": 88, "group": "steady"}, {"key": "factory_89", "label": "Factory, US median", "long": "Factory floor, US manufacturing median", "noise": 89, "group": "steady"}, {"key": "factory_95", "label": "Loud factory", "long": "Factory floor, loud", "noise": 95, "group": "steady"}], "voices": [{"short": "Normal ♂", "long": "Normal voice, male", "l1": 58}, {"short": "Normal ♀", "long": "Normal voice, female", "l1": 55}, {"short": "Child", "long": "Normal voice, child", "l1": 58}, {"short": "Raised ♂", "long": "Raised voice, male", "l1": 65}, {"short": "Loud ♂", "long": "Loud voice, male", "l1": 76}, {"short": "Adapts", "long": "Conversation, voice adapts to the noise", "l1": null}], "lombard": {"base": 55.0, "knee": 48.0, "slope": 0.6, "max": 70.0}, "word": [{"name": "Good", "min": 3}, {"name": "Fair", "min": -1}, {"name": "Poor", "min": -6}, {"name": "Bad", "min": -12}, {"name": "Lost", "min": -1000}], "loc": [{"name": "As in quiet", "min": 0}, {"name": "Degraded", "min": -10}, {"name": "Poor", "min": -1000}], "systems": [{"panel": 0, "kind": "shift", "name": "Our simulation", "sub": "Whisper base.en, one microphone", "d": {"steady": [-0.4, 2.0], "speech": [5.4, 10.6]}, "why": "Own runs (REPORT.md): noise-induced word errors converted to the matrix-test curve."}, {"panel": 0, "kind": "shift", "name": "Our simulation + enhancer", "sub": "modulation-domain Transformer in front", "d": {"steady": [0.8, 4.7], "speech": [5.8, 10.1]}, "why": "Own runs: the enhancer raised word errors at every SNR."}, {"panel": 0, "kind": "shift", "name": "Best one-mic ASR, clean recording", "sub": "Whisper large class, no room echo", "d": {"steady": [-2.0, 2.0], "speech": [0.0, 3.0]}, "why": "Better than people in speech-shaped noise, on par in pub noise; 1.8 dB behind in Spanish babble; QuickSIN SNR loss 2.1 dB (normal range 0–3 dB)."}, {"panel": 0, "kind": "shift", "name": "Best one-mic ASR on a robot", "sub": "talker at a distance in a room", "d": {"steady": [6.0, 12.0], "speech": [6.0, 12.0]}, "why": "At least 5.9 dB behind people in reverberant rooms (Whisper, 2025); 12.3 dB in spatial scenes for a 2018 recogniser."}, {"panel": 0, "kind": "shift", "name": "Best mic array + ASR on a robot", "sub": "4–16 microphones, beamforming (judged)", "d": {"steady": [0.0, 9.0], "speech": [0.0, 9.0]}, "why": "Judged: the room gap (6–12 dB) minus an array gain of about 3–6 dB in diffuse noise; 5.3 dB of the 12.3 dB gap was put down to missing spatial processing."}, {"panel": 0, "kind": "shift", "name": "Headset mic on the talker + ASR", "sub": "microphone 25 mm from the lips", "mic": "mrp", "d": {"steady": [-2.0, 2.0], "speech": [0.0, 3.0]}, "why": "Same recogniser as the clean-recording row, but the microphone hears the speech about 30 dB louder than at 1 m; the noise stays the same."}, {"panel": 1, "kind": "none", "name": "Our simulation", "sub": "one channel: cannot localize", "why": "The repository has no localization model; one channel carries no direction."}, {"panel": 1, "kind": "loc", "name": "Robot mic array, classical", "sub": "MUSIC or SRP-PHAT, 8–16 microphones", "lim": {"steady": [10, 5, -5], "speech": [10, 5, -5]}, "u": {"steady": 3, "speech": 5}, "why": "0.7–1.8° for one still talker in a room with 0.55 s reverberation (LOCATA, 12-mic robot head); accuracy falls sharply as SNR nears 0 dB."}, {"panel": 1, "kind": "loc", "name": "Robot mic array, noise-aware", "sub": "GSVD-MUSIC or learned, steady noise only", "lim": {"steady": [5, -10, -20], "speech": null}, "u": {"steady": 3, "speech": 0}, "why": "High accuracy down to −10 dB with 8 mics when the noise is known (GSVD-MUSIC); drone detection at about −15 dB (HARK); 5.3° at 0 dB in simulation (NeuralMUSIC). No evidence with competing voices."}], "matrix": {"srt": -8.4, "slope": 0.102}};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sgn = v => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v);
+const NAME = {better: "Better than people", same: "As good as people", worse: "Worse than people", fail: "Both fail", unclear: "Unclear: the evidence spans two verdicts", none: "No evidence"};
+const SYM = {better: "▲", same: "=", worse: "▼", fail: "✕", unclear: "?", none: "–"};
+const MLOC = ["Poor", "Degraded", "As people in quiet", "Finer than people (≈ 1–2°)"];
+const idx = (C, v) => { const i = C.findIndex(c => v >= c.min); return C.length - 1 - (i < 0 ? C.length - 1 : i); };
+const name = (C, i) => C[C.length - 1 - i].name;
+const mloc = (v, lim) => { const i = lim.findIndex(t => v >= t); return i < 0 ? 0 : 3 - i; };
+const judge = (h, m) => m > h ? "better" : m < h ? "worse" : h === 0 ? "fail" : "same";
+const lomb = n => D.lombard.base + D.lombard.slope * Math.max(0, n - D.lombard.knee);
+const words = v => 100 / (1 + Math.exp(-4 * D.matrix.slope * (v - D.matrix.srt)));
+let di = 4, vi = 0;
+const seg = document.getElementById("seg"), vseg = document.getElementById("vseg");
+seg.innerHTML = D.distances.map((d, i) => `<button type="button" data-i="${i}" title="${esc(d.name)}">${esc(d.short)}</button>`).join("");
+vseg.innerHTML = D.voices.map((d, i) => `<button type="button" data-i="${i}" title="${esc(d.long)}">${esc(d.short)}</button>`).join("");
+const KEY = ["better", "same", "worse", "fail", "unclear", "none"];
+for (const j of [0, 1]) document.getElementById("k" + j).innerHTML = KEY.map(k => `<li><span class="chip v-${k}" aria-hidden="true">${SYM[k]}</span>${esc(NAME[k].split(":")[0])}</li>`).join("");
+function judgeCell(s, v, sc) {
+  const g = sc.group, out = [];
+  if (s.kind === "shift") {
+    const [lo, hi] = s.d[g], gain = s.mic === "mrp" ? D.mrp - D.distances[di].off : 0;
+    const h = idx(D.word, v);
+    const ends = [lo, hi].map(dd => { const m = idx(D.word, v + gain - dd); return {m, j: judge(h, m)}; });
+    out.push(`People: ${name(D.word, h)} (matrix-test words ≈ ${Math.round(words(v))} %)`);
+    if (gain) out.push(`Headset microphone: SNR ${sgn(Math.round(v + gain))} dB at the mic`);
+    out.push(`Machine: like people at ${sgn(Math.round(v + gain - hi))} to ${sgn(Math.round(v + gain - lo))} dB → ${[...new Set(ends.map(e => name(D.word, e.m)))].join(" to ")}`);
+    out.push(`Shift ${sgn(lo)} to ${sgn(hi)} dB (${g === "speech" ? "voices in the noise" : "steady noise"})`);
+    const js = new Set(ends.map(e => e.j));
+    return [js.size === 1 ? [...js][0] : "unclear", out];
+  }
+  const h = idx(D.loc, v);
+  out.push(`People: ${name(D.loc, h)}`);
+  if (s.kind === "none") { out.push("Machine: no direction"); return [judge(h, 0), out]; }
+  const lim = s.lim[g], u = s.u[g];
+  if (!lim) { out.push("No evidence with other voices in the noise"); return ["none", out]; }
+  const ms = [-u, u].map(du => mloc(v + du, lim));
+  out.push(`Machine: ${[...new Set(ms.map(m => MLOC[m]))].join(" to ")} (limits ${lim.map(sgn).join(", ")} dB ± ${u})`);
+  const js = new Set(ms.map(m => judge(h, m)));
+  return [js.size === 1 ? [...js][0] : "unclear", out];
+}
+function table(j) {
+  const voice = D.voices[vi], dist = D.distances[di];
+  const lv = s => (voice.l1 === null ? lomb(s.noise) : voice.l1) + dist.off;
+  const snr = D.scenarios.map(s => Math.round(lv(s) - s.noise));
+  const star = s => voice.l1 === null && s.noise > D.lombard.max;
+  let h = `<thead><tr><th class="rl">System</th>${D.scenarios.map(s => `<th scope="col">${s.label}<b>${s.noise} dB(A)</b></th>`).join("")}</tr></thead><tbody>`;
+  h += `<tr class="snr"><td class="rl">SNR at the listener</td>${snr.map((v, i) => `<td>${sgn(v)}${star(D.scenarios[i]) ? "*" : ""}</td>`).join("")}</tr>`;
+  const C = j === 0 ? D.word : D.loc;
+  h += `<tr class="ref"><td class="rl">People, normal hearing<small>reference</small></td>${snr.map(v => `<td class="h">${esc(name(C, idx(C, v)))}</td>`).join("")}</tr>`;
+  for (const s of D.systems.filter(s => s.panel === j)) {
+    h += `<tr><td class="rl">${esc(s.name)}<small>${esc(s.sub)}</small></td>` + D.scenarios.map((sc, i) => {
+      const [k, lines] = judgeCell(s, snr[i], sc);
+      const tip = [`${sc.long}, ${sc.noise} dB(A)`, `${voice.long}: SNR ${sgn(snr[i])} dB at ${dist.name}${star(sc) ? " (voice level extrapolated)" : ""}`, ...lines, NAME[k], s.why].join("\n");
+      return `<td class="c v-${k}" data-tip="${esc(tip)}" aria-label="${esc(NAME[k])}">${SYM[k]}</td>`;
+    }).join("") + "</tr>";
+  }
+  return h + "</tbody>";
+}
+function draw() {
+  for (const j of [0, 1]) { document.getElementById("t" + j).innerHTML = table(j); document.getElementById("d" + j).textContent = `${D.voices[vi].long.toLowerCase()}, at ${D.distances[di].name}`; }
+  for (const b of seg.children) b.setAttribute("aria-pressed", String(+b.dataset.i === di));
+  for (const b of vseg.children) b.setAttribute("aria-pressed", String(+b.dataset.i === vi));
+}
+seg.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; di = +b.dataset.i; draw(); });
+vseg.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; vi = +b.dataset.i; draw(); });
+const tip = document.getElementById("tip");
+document.addEventListener("pointerover", e => { const c = e.target.closest("td.c"); if (!c) { tip.classList.remove("on"); return; }
+  tip.textContent = ""; for (const line of c.dataset.tip.split("\n")) { const d = document.createElement("div"); d.textContent = line; tip.appendChild(d); }
+  tip.classList.add("on"); });
+document.addEventListener("pointermove", e => { if (!tip.classList.contains("on")) return;
+  const w = tip.offsetWidth, hh = tip.offsetHeight;
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + w > innerWidth - 8) x = e.clientX - w - 14; if (y + hh > innerHeight - 8) y = e.clientY - hh - 14;
+  tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px"; });
+draw();
+}
+</script>
+</body></html>

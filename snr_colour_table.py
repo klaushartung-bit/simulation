@@ -132,27 +132,28 @@ TIME = {
     "h1": "At 1 m, a normal voice is noticed at once only in a quiet home and is likely missed above 70–75 dB(A)",
     "lede": "Speech-to-noise ratio (SNR, dB) for each talker and vocal effort in 14 noise levels. "
             "Colours give how quickly a listener with normal hearing notices the talker and turns "
-            "to the right direction. Classes, not measured times: published data give trends and "
-            "a few anchors only. Hover over a cell for details.",
+            "to the right direction. Times (≈) are approximate: anchored on reaction and orienting "
+            "times in quiet, widened by judgement for noise, because no study gives them per SNR. "
+            "Hover over a cell for details.",
     "panels": [
         {"title": "Time to detect", "classes": [
             {"k": "good", "name": "Immediate", "min": 15, "snr": "≥ +15 dB",
-             "note": "Noticed at once, even when busy; reaction ≈ 0.15–0.2 s"},
+             "note": "Noticed at once, even when busy; ≈ 0.15–0.25 s"},
             {"k": "fair", "name": "Prompt if attending", "min": 0, "snr": "0 to +15 dB",
-             "note": "Clearly audible; may go unnoticed when attention is elsewhere"},
+             "note": "Clearly audible; ≈ 0.2–0.4 s if attending, may go unnoticed otherwise"},
             {"k": "poor", "name": "Delayed", "min": -15, "snr": "−15 to 0 dB",
-             "note": "Only louder syllables audible; needs longer listening, slower reaction"},
+             "note": "Only louder syllables audible; ≈ 0.3–2 s, sometimes missed"},
             {"k": "bad", "name": "Likely missed", "min": INF, "snr": "< −15 dB",
              "note": "Speech peaks below the noise"}]},
         {"title": "Time to localize", "classes": [
             {"k": "good", "name": "Quick", "min": 15, "snr": "≥ +15 dB",
-             "note": "Noticed at once, direction as in quiet"},
+             "note": "Head starts ≈ 0.25–0.3 s, on the talker ≈ 0.5–0.8 s"},
             {"k": "fair", "name": "Slower", "min": 0, "snr": "0 to +15 dB",
-             "note": "Direction accurate, but responses slower than in quiet"},
+             "note": "Accurate but slower: starts ≈ 0.3–0.4 s, on the talker ≈ 0.6–1 s"},
             {"k": "poor", "name": "Slow, with errors", "min": -10, "snr": "−10 to 0 dB",
-             "note": "Front/back errors and scatter; extra head turns and searching"},
+             "note": "Front/back errors; corrective head turns, ≈ 1–2 s"},
             {"k": "bad", "name": "Fails", "min": INF, "snr": "< −10 dB",
-             "note": "Direction mostly wrong"}]}],
+             "note": "Searching for several seconds; direction often wrong"}]}],
     "extra": "",
     "basis": [
         ("Detection: each limit is sourced or marked as judged",
@@ -160,12 +161,13 @@ TIME = {
          [["+15 dB", "Sourced, transferred", "ISO 7731: a danger signal is reliably noticed when its A-weighted level exceeds the noise by more than 15 dB (or 13 dB above the masked threshold in a 1/3-octave band). Applied here to the onset of speech."],
           ["0 dB", "Judged", "Speech level equal to the noise level; above it, speech is clearly audible to an attentive listener."],
           ["−15 dB", "Sourced", "Speech Intelligibility Index (ANSI S3.5): a band contributes nothing once speech is 15 dB below the noise, because speech peaks sit about 15 dB above its average."],
-          ["Times", "Sourced ranges", "Reaction to a clearly audible sound ≈ 0.15–0.2 s (about 0.16 s in classic studies of young adults), longer for softer sounds (reaction time tracks loudness, Chocholle; Kohfeld). Near threshold, detection needs the signal to last up to about 0.1–0.25 s (temporal integration of 8–10 dB per decade for tones, about 7 dB per decade in broadband noise)."]],
-         "No study found gives detection times of speech at stated SNRs; the classes say how fast, "
-         "not how many milliseconds."),
+          ["Times", "Sourced anchors, judged ranges", "Reaction to a clearly audible sound ≈ 0.15–0.2 s (about 0.16 s in classic studies of young adults), longer for softer sounds (reaction time tracks loudness, Chocholle; Kohfeld); at moderate levels 10 dB louder is only ≈ 7–9 ms faster (PMC5306307). Near threshold, detection needs the signal to last up to about 0.1–0.25 s (temporal integration of 8–10 dB per decade for tones, about 7 dB per decade in broadband noise). Ranges for 0 dB and below are judged."]],
+         "No study found gives detection times of speech at stated SNRs; the times below +15 dB "
+         "are judged from the anchors."),
         ("Localization: speed follows detection, then accuracy",
          ["Limit", "Status", "Basis"],
-         [["+15 dB", "Judged", "Where detection is immediate and direction is accurate, orienting can start at once."],
+         [["Times", "Sourced anchors, judged ranges", "Gaze and head start towards a sound ≈ 0.28 s after onset in quiet (280 ± 40 ms, normal-hearing adults; 370–540 ms with one ear plugged, PubMed 32792116); reaching the talker takes ≈ 0.2–0.5 s more depending on the angle (judged). Onset delays shrink as SNR improves (PMC12770804)."],
+          ["+15 dB", "Judged", "Where detection is immediate and direction is accurate, orienting can start at once."],
           ["0 dB", "Sourced", "Direction unaffected by noise above 0 dB (Lorenzi et al.); response times are nevertheless longer in noise than in quiet (Ausili et al. 2025, p < 0.001)."],
           ["−10 dB", "Judged", "Between front/back errors and scatter below 0 dB (Good & Gilkey; Kerber & Seeber) and 18 % correct at −18 dB (Abouchacra et al.)."]],
          "A listener cannot localize before detecting, so time to localize is at least time to "
@@ -185,7 +187,10 @@ TIME = {
                  "Compiled review of reaction times (secondary)"),
                 ("https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12101201/", "Ausili et al. 2025, localization and response time in noise"),
                 ("https://scholar.usuhs.edu/en/publications/the-impact-of-hearing-protection-on-sound-localization-and-orient/",
-                 "Simpson et al. 2005, hearing protection and orienting")]
+                 "Simpson et al. 2005, hearing protection and orienting"),
+                ("https://pmc.ncbi.nlm.nih.gov/articles/PMC5306307", "Simple reaction time for broadband sounds vs pure tones"),
+                ("https://pubmed.ncbi.nlm.nih.gov/32792116/", "Sound localization latency, normal and simulated unilateral loss"),
+                ("https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12770804/", "Head movement onset vs SNR, 2025")]
                + LOC_SOURCES + NOISE_SOURCES,
 }
 
