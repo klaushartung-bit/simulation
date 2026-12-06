@@ -4,6 +4,7 @@ python make_figures.py modspec               # modulation spectra of speech and 
 python make_figures.py results  results/metrics.csv
 python make_figures.py training runs/mod runs/tf runs/mod_long
 python make_figures.py example  runs/tf/best.pt runs/mod/best.pt
+python make_figures.py wer      results/wer/wer_base.en.csv
 """
 from __future__ import annotations
 
@@ -259,6 +260,62 @@ def fig_example(tf_ckpt, mod_ckpt, noise_type="babble", snr=0.0):
     _save(fig, f"example_{noise_type}_{snr:+g}dB.png")
 
 
+# ------------------------------------------------------------------------------ WER
+def fig_wer(*paths):
+    from wer_eval import _corpus, _paired
+    rows = []
+    for path in paths:
+        rows += list(csv.DictReader(open(path)))
+    for r in rows:
+        r["snr"] = float(r["snr"])
+        for k in ("n_ref", "sub", "dele", "ins"):
+            r[k] = int(r[k])
+    snrs = sorted({r["snr"] for r in rows})
+    models = [c for c in ["tf", "mod", "mod_long"] if any(r["condition"] == c for r in rows)]
+    noises = [n for n in NOISE_LABEL if any(r["noise"] == n for r in rows)]
+    n_mix = sum(1 for r in rows if r["condition"] == "noisy")
+
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(13, 4.6), constrained_layout=True,
+                                 gridspec_kw={"width_ratios": [1, 1.25]})
+    # (1) corpus WER vs input SNR
+    clean = _corpus([r for r in rows if r["condition"] == "clean"])
+    a1.axhline(clean, color="#9c9c9c", lw=1.2, ls="--")
+    a1.annotate(f"Clean speech {clean:.1f} %", (snrs[-1], clean), xytext=(0, 4), textcoords="offset points",
+                ha="right", va="bottom", color=TEXT2, fontsize=8)
+    for c in ["noisy"] + models:
+        y = [_corpus([r for r in rows if r["condition"] == c and r["snr"] == s]) for s in snrs]
+        ref = c in REF
+        a1.plot(snrs, y, color=REF.get(c, SERIES.get(c)), marker=MARK[c], ms=5 if ref else 6,
+                lw=1.2 if ref else 2, label=LABEL[c], markeredgecolor="white", markeredgewidth=1.2)
+    a1.set_xticks(snrs)
+    a1.set_xlabel("Input SNR (dB)")
+    a1.set_ylabel("Word error rate (%)")
+    a1.set_ylim(bottom=0)
+    a1.set_title(f"Whisper base.en corpus word error rate, {len(noises)} noise types pooled")
+
+    # (2) WER change vs noisy input per noise type, all SNRs pooled, with 95 % bootstrap CI
+    off = np.linspace(-0.22, 0.22, len(models)) if len(models) > 1 else [0.0]
+    for j, c in enumerate(models):
+        for i, n in enumerate(noises):
+            v = [r for r in rows if r["noise"] == n]
+            d, lo, hi = _paired(v, c, "noisy", n_boot=2000)
+            a2.plot([lo, hi], [i + off[j]] * 2, color=SERIES[c], lw=1.5, alpha=0.6, solid_capstyle="butt")
+            a2.plot(d, i + off[j], marker=MARK[c], color=SERIES[c], ms=6, markeredgecolor="white",
+                    markeredgewidth=1.0, ls="none", label=LABEL[c] if i == 0 else None)
+    a2.axvline(0, color=TEXT2, lw=0.8)
+    a2.set_yticks(range(len(noises)), [NOISE_LABEL[n] for n in noises])
+    a2.set_ylim(len(noises) - 0.5, -0.5)
+    a2.grid(axis="y", visible=False)
+    a2.set_xlabel("WER change vs. noisy input (percentage points; < 0 = fewer errors)")
+    a2.set_title("Change in WER from enhancement per noise type (SNRs -5 to +10 dB pooled), 95 % CI")
+    h, l = a1.get_legend_handles_labels()
+    fig.legend(h, l, loc="outside lower center", ncol=4, fontsize=8)
+    fig.suptitle(f"{n_mix} full-length mixtures per condition from 4 unseen test speakers "
+                 f"(values: results/wer/summary.md)", color=TEXT, fontsize=10.5)
+    _save(fig, "wer.png")
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
-    {"modspec": fig_modspec, "results": fig_results, "training": fig_training, "example": fig_example}[cmd](*sys.argv[2:])
+    {"modspec": fig_modspec, "results": fig_results, "training": fig_training, "example": fig_example,
+     "wer": fig_wer}[cmd](*sys.argv[2:])

@@ -4,7 +4,9 @@ Confidence intervals: 95 % percentile bootstrap (10,000 resamples) that resample
 (clusters), because one test utterance can appear in several noise/SNR cells.
 There are only 4 test speakers, so per-speaker means are listed rather than bootstrapped.
 
-python stats.py results/metrics.csv [results/seeds/metrics.csv] > results/stats.md
+python stats.py results/metrics.csv [results/seeds/metrics.csv] [results/reps/metrics.csv] > results/stats.md
+Conditions other than the baseline set (e.g. the log-scale representations "erb-log-lin") are each
+compared with TF (= lin-pow-none) and Mod (= lin-pow-lin) in a separate table.
 """
 from __future__ import annotations
 
@@ -16,6 +18,11 @@ import numpy as np
 
 METRICS = ["si_sdr", "pesq", "estoi"]
 NAMES = {"tf": "TF", "mod": "Mod", "mod_long": "Mod 4x", "mod_s1": "Mod seed 1", "mod_s2": "Mod seed 2"}
+BASE = {"noisy", "tf", "mod", "mod_long", "mod_s1", "mod_s2"}
+
+
+def name(c):
+    return NAMES.get(c, c)
 
 
 def load(paths):
@@ -76,13 +83,28 @@ def main():
         print(f"| {NAMES[a]} − {NAMES[b]} | {fmt('si_sdr', r['si_sdr'])} | {fmt('pesq', r['pesq'])} | "
               f"{fmt('estoi', r['estoi'])} | {r['si_sdr'][3]:.0%} |")
 
+    reps = sorted(c for c in conds if c not in BASE and not c.startswith("oracle"))
+    if reps:
+        print("\n**Log-scale representations (freq-amp-mod) vs. the linear baselines** "
+              "(TF = lin-pow-none, Mod = lin-pow-lin)\n")
+        print("| Comparison | SI-SDR (dB) | PESQ | ESTOI | Win rate SI-SDR |")
+        print("|---|---|---|---|---|")
+        for a in reps:
+            for b in ("tf", "mod"):
+                if b not in conds:
+                    continue
+                r = compare(data, meta, a, b)
+                print(f"| {a} − {NAMES[b]} | {fmt('si_sdr', r['si_sdr'])} | {fmt('pesq', r['pesq'])} | "
+                      f"{fmt('estoi', r['estoi'])} | {r['si_sdr'][3]:.0%} |")
+
     for metric in ("si_sdr", "estoi"):
-        print(f"\n**{metric.upper().replace('_', '-')} difference per noise type (n = 150 mixtures each)**\n")
+        print(f"\n**{metric.upper().replace('_', '-')} difference per noise type**\n")
         print("| Noise | " + " | ".join(f"{NAMES[a]} − {NAMES[b]}" for a, b in pairs) + " |")
         print("|---" * (len(pairs) + 1) + "|")
         for noise in dict.fromkeys(k[0] for k in data):
             cells = [fmt(metric, compare(data, meta, a, b, lambda k: k[0] == noise)[metric]) for a, b in pairs]
-            print(f"| {noise} | " + " | ".join(cells) + " |")
+            n_mix = sum(1 for k in data if k[0] == noise and pairs[0][0] in data[k] and pairs[0][1] in data[k])
+            print(f"| {noise} (n={n_mix}) | " + " | ".join(cells) + " |")
 
     print("\n**SI-SDR difference per test speaker (mean over that speaker's mixtures)**\n")
     spks = sorted({s for _, s in meta.values()}, key=int)
