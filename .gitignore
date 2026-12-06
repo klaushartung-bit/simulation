@@ -7,3 +7,6 @@ runs/*.log
 runs/tf/log.json
 runs/mod_long/log.json
 runs/queue.out
+runs/rep_*/log.json
+runs/tf_s*/log.json
+runs/run_reps.out

@@ -42,9 +42,11 @@ random level. The test grid is 10 noise types × {−5, 0, 5, 10, 15} dB × 30 m
 1,500 mixtures from the 4 unseen test speakers. No synthetic stationary noise (white, pink) is used.
 
 The WER test set uses full-length utterances instead (mean 12.5 s, at most 17.2 s): 10 noise types ×
-{−5, 0, 5, 10} dB × 20 utterances = 800 mixtures per condition, ~28,000 reference words. Each
-enhancement model runs on 4 s chunks with 50 % overlap and periodic-Hann cross-fades (exact
-reconstruction for an identity model). Whisper base.en decodes every condition with the fallback rule of
+{−5, 0, 5, 10} dB × 20 utterances = 800 mixtures per condition, 28,384 reference words. The main
+WER condition enhances each utterance in one pass; a second run on 4 s chunks with 50 % overlap and
+periodic-Hann cross-fades (exact reconstruction for an identity model) is kept as `*_chunked`. Two
+oracle references (clean STFT magnitude or ideal modulation mask, both with the noisy phase) show what
+the resynthesis itself costs the recogniser. Whisper base.en decodes every condition with the fallback rule of
 `whisper.transcribe()` (greedy first; temperatures 0.2–1.0 when the output is repetitive or
 improbable), which prevents the repetition loops that plain greedy decoding produced on noisy babble.
 

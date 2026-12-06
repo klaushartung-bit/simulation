@@ -2,15 +2,17 @@
 
 Test set : full-length utterances (no cropping) of the 4 unseen test speakers, mixed with the
            realistic noise types at the given SNRs (test-split noise segments).
-Enhance  : each model runs on 4 s chunks (its training length) with 50 % overlap; the outputs are
-           cross-faded with a periodic Hann window, which sums to one at 50 % overlap.
+Enhance  : --whole: each model processes the full utterance in one pass (as in evaluate.py).
+           Default: 4 s chunks (the training length) with 50 % overlap, cross-faded with a periodic
+           Hann window, which sums to one at 50 % overlap. On 60 mixtures at 0 dB the whole-utterance
+           pass gave ~0.55 dB higher SI-SDR than chunking for both the TF and the modulation model.
 ASR      : OpenAI Whisper (default base.en), greedy decoding, no prompt, no timestamps, identical
            for all conditions; audio <= 30 s so each utterance is one decoding window.
 Reference: LibriSpeech transcripts recovered from the word alignments of Lugosch et al.
            (Zenodo doi:10.5281/zenodo.2619474). Hypothesis and reference are normalised with
            Whisper's EnglishTextNormalizer before scoring.
 
-python wer_eval.py --runs tf=runs/tf/best.pt mod=runs/mod/best.pt --out results/wer
+python wer_eval.py --runs tf=runs/tf/best.pt mod=runs/mod/best.pt --out results/wer [--whole] [--oracles]
 """
 from __future__ import annotations
 
@@ -29,7 +31,7 @@ from whisper.normalizers import EnglishTextNormalizer
 
 from evaluate import load_run
 from modenh import data as D
-from modenh.common import setup_split
+from modenh.common import setup_split, si_sdr
 from modenh.transforms import ModulationTransform
 
 ALIGN_ZIP = os.path.join(D.ROOT, "raw", "librispeech_alignments.zip")
@@ -75,6 +77,25 @@ def enhance_chunked(model, mt: ModulationTransform, y: torch.Tensor, win: int = 
     for i in range(out.shape[0]):
         acc[i * hop: i * hop + win] += out[i] * w
     return acc[hop: hop + n]
+
+
+def enhance_whole(model, mt: ModulationTransform, y: torch.Tensor) -> torch.Tensor:
+    with torch.no_grad():
+        X = mt.stft(y[None])
+        A_hat, _ = model(X)
+        return mt.synthesize_from_A(A_hat, X, y.shape[-1])[0]
+
+
+def oracle_outputs(mt: ModulationTransform, y: torch.Tensor, s: torch.Tensor) -> dict:
+    """Ideal-mask references with the noisy phase, as in oracles.py, on the whole utterance."""
+    from modenh.reps import Rep
+    with torch.no_grad():
+        X, S = mt.stft(y[None]), mt.stft(s[None])
+        ph = X / (X.abs() + 1e-12)
+        rep = Rep("lin", "pow", "lin", mt)
+        mod = rep.oracle(rep.analyze(X), rep.analyze(S))
+        return {"oracle_mag": mt.istft(S.abs() * ph, y.shape[-1])[0],
+                "oracle_mod": mt.istft(mod * ph, y.shape[-1])[0]}
 
 
 def build_set(speech, noise, noise_types, snrs, per_cell, seed=4321):
@@ -155,6 +176,10 @@ def main():
     p.add_argument("--skip_refs", action="store_true",
                    help="do not decode clean/noisy (already in another CSV on the same set)")
     p.add_argument("--tag", default="", help="suffix of the output CSV name")
+    p.add_argument("--whole", action="store_true",
+                   help="enhance each utterance in one pass instead of 4 s chunks with 50 %% overlap")
+    p.add_argument("--oracles", action="store_true",
+                   help="also decode the ideal-mask references (clean magnitude / ideal modulation mask, noisy phase)")
     p.add_argument("--summarize", nargs="+", help="only print the tables for existing wer_*.csv files")
     a = p.parse_args()
     if a.summarize:
@@ -189,8 +214,13 @@ def main():
     for c0 in range(0, len(items), per):
         cell = items[c0:c0 + per]
         audios = {} if a.skip_refs else {"noisy": [i["mix"] for i in cell]}
+        enh = enhance_whole if a.whole else enhance_chunked
         for name, m in runs.items():
-            audios[name] = [enhance_chunked(m, mt, torch.from_numpy(i["mix"])).numpy() for i in cell]
+            audios[name] = [enh(m, mt, torch.from_numpy(i["mix"])).numpy() for i in cell]
+        if a.oracles:
+            outs = [oracle_outputs(mt, torch.from_numpy(i["mix"]), torch.from_numpy(i["clean"])) for i in cell]
+            for k in ("oracle_mag", "oracle_mod"):
+                audios[k] = [o[k].numpy() for o in outs]
         hyps = {}
         if not a.skip_refs:
             new_clean = [i for i in cell if i["utt"] not in clean_cache]
@@ -201,10 +231,11 @@ def main():
         for cond, aud in audios.items():
             hyps[cond] = asr(aud, [f"{cond}|{it['noise']}|{it['snr']}|{it['utt']}" for it in cell])
         for cond, hs in hyps.items():
-            for it, h in zip(cell, hs):
+            for j, (it, h) in enumerate(zip(cell, hs)):
                 sc = score(refs[it["utt"]], h["hyp"], asr.norm)
+                sd = round(float(si_sdr(audios[cond][j], it["clean"])), 3) if cond in audios else ""
                 rows.append(dict(noise=it["noise"], snr=it["snr"], utt=it["utt"], speaker=it["speaker"],
-                                 condition=cond, **sc, **h))
+                                 condition=cond, si_sdr=sd, **sc, **h))
         print(f"{cell[0]['noise']}:{cell[0]['snr']:g} done ({time.time() - t0:.0f}s)", flush=True)
 
     path = os.path.join(a.out, f"wer_{a.asr}{a.tag}.csv")
@@ -282,6 +313,12 @@ def summarize(rows) -> str:
             d, lo, hi = _paired(v, a_, b_)
             cells.append(f"{d:+.1f} [{lo:+.1f}, {hi:+.1f}]")
         L.append(f"| {a_} - {b_} | " + " | ".join(cells) + " |")
+    sd = {c: [float(r["si_sdr"]) for r in rows if r["condition"] == c and r.get("si_sdr") not in (None, "")]
+          for c in conds}
+    if any(sd.values()):
+        L += ["", "Mean SI-SDR (dB) of the decoded signals on these mixtures (the clean signal is the reference)", "",
+              "| Condition | SI-SDR (dB) |", "|---|---|"]
+        L += [f"| {c} | {np.mean(v):.2f} |" for c, v in sd.items() if v]
     L += ["", "Decoder behaviour: share of outputs that needed temperature fallback, that are still repetitive "
           "after it (compression ratio > 2.4), or that were dropped as no-speech; mean insertions per utterance", "",
           "| Condition | Fallback (%) | Still repetitive (%) | No-speech (%) | Insertions / utt |", "|---|---|---|---|---|"]
