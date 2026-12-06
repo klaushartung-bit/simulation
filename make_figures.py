@@ -221,6 +221,7 @@ def fig_training(*run_dirs):
 
 # ------------------------------------------------------------------------------ example
 def fig_example(tf_ckpt, mod_ckpt, noise_type="babble", snr=0.0):
+    snr = float(snr)
     from evaluate import load_run
     from modenh import data as D
     from modenh.common import setup_split
