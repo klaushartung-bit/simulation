@@ -65,6 +65,29 @@ LOC_SOURCES = [
 ]
 
 
+REFLECTION_ROWS = [
+    ["Not stated", "< 1", "One sound, heard between the two positions (summing localization)"],
+    ["Clicks", "1 to ≈ 5", "One sound at the direct sound's position; it carries 80–90 % of the weight"],
+    ["Clicks", "5–9", "Echo heard in 50 % of trials"],
+    ["Clicks", "5–10", "Echo clearly heard in 75 % of trials"],
+    ["Clicks", "5–10", "Change in the echo's position noticed"],
+    ["Clicks", "8–11", "Direct sound's position chosen in 75 % of trials"],
+    ["Noise, 20 / 50 / 100 ms", "5–6 / 12 / 22", "Echo threshold, both equally loud"],
+    ["Piano-like tones, 500 ms", "7–8", "Echo heard; 15–26 ms with a weaker echo"],
+    ["Speech", "30–40", "Echo annoying"],
+    ["Speech", "50", "Echo threshold, both equally loud"],
+]
+REFLECTION_NOTE = ("Reflection as loud as the direct sound unless stated. Repeated pairs raise the click "
+                   "threshold to 15–30 ms (build-up); a sudden change of side, delay or echo spectrum resets "
+                   "it (Clifton effect). Listeners differ: 3.0–12.5 ms for the same clicks. Litovsky et al. "
+                   "1999, Table I; piano-like tones Brown et al. 2015; spread Sanders et al. 2008.")
+REFLECTION_SOURCES = [
+    ("https://doi.org/10.1121/1.427914", "Litovsky, Colburn, Yost & Guzman 1999, precedence effect review"),
+    ("https://pmc.ncbi.nlm.nih.gov/articles/PMC4310855/", "Brown, Stecker & Tollin 2015, precedence review"),
+    ("https://pmc.ncbi.nlm.nih.gov/articles/PMC2688387/", "Sanders et al. 2008, echo thresholds between listeners"),
+]
+
+
 def words(snr: float) -> float:
     return 100 / (1 + math.exp(-4 * MATRIX_SLOPE * (snr - MATRIX_SRT)))
 
@@ -112,6 +135,10 @@ ACCURACY = {
           ["Poor", "< −10 dB", "18 % correct at −18 dB vs 95 % in quiet (Abouchacra et al.)"]],
          "The −10 dB limit is a judgement between the studies; their test sounds (click trains, a "
          "spoken phrase) and noise layouts differ."),
+        ("Reflections: within the echo threshold, the first sound sets the direction",
+         ["Sound", "Reflection delay (ms)", "What is heard or judged"], REFLECTION_ROWS,
+         REFLECTION_NOTE + " In a room, reflections within these delays are not heard as separate "
+         "sounds and the direct sound dominates the direction; later ones are heard as echoes."),
     ],
     "limits": [
         "Normal hearing. Hearing loss raises the SRT by several dB, removes the 4–8 dB benefit of "
@@ -123,7 +150,7 @@ ACCURACY = {
                 ("https://lirias.kuleuven.be/retrieve/486736", "Dutch matrix test, SRT and slope"),
                 ("https://auditory.org/asamtgs/asa92nwo/3pPP/3pPP3.html", "HINT norms, ASA 1992 abstract"),
                 ("https://pmc.ncbi.nlm.nih.gov/articles/PMC2921434", "Festen & Plomp 1990, as cited")]
-               + LOC_SOURCES + NOISE_SOURCES,
+               + LOC_SOURCES + REFLECTION_SOURCES + NOISE_SOURCES,
 }
 
 TIME = {
@@ -172,6 +199,10 @@ TIME = {
           ["−10 dB", "Judged", "Between front/back errors and scatter below 0 dB (Good & Gilkey; Kerber & Seeber) and 18 % correct at −18 dB (Abouchacra et al.)."]],
          "A listener cannot localize before detecting, so time to localize is at least time to "
          "detect. Hearing protectors slow orienting as well (Simpson et al. 2005)."),
+        ("Reflections: how long after the direct sound a reflection still counts as part of it",
+         ["Sound", "Reflection delay (ms)", "What is heard or judged"], REFLECTION_ROWS,
+         REFLECTION_NOTE + " These are delays of a reflection, not reaction times: the sources give no "
+         "reaction or orienting times with reflections present."),
     ],
     "limits": [
         "Normal hearing, alert listener, talker starts unexpectedly. Hearing loss, age, fatigue and "
@@ -191,7 +222,7 @@ TIME = {
                 ("https://pmc.ncbi.nlm.nih.gov/articles/PMC5306307", "Simple reaction time for broadband sounds vs pure tones"),
                 ("https://pubmed.ncbi.nlm.nih.gov/32792116/", "Sound localization latency, normal and simulated unilateral loss"),
                 ("https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12770804/", "Head movement onset vs SNR, 2025")]
-               + LOC_SOURCES + NOISE_SOURCES,
+               + LOC_SOURCES + REFLECTION_SOURCES + NOISE_SOURCES,
 }
 
 
